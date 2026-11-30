@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Recon Scan</title>
+    <style>
+        :root {
+            --bg:#1e1e1e;
+            --bg-card:#2b2b2b;
+            --text:#e0e0e0;
+            --accent:#4caf50;
+            --danger:#f44336;
+            --border:#444;
+            --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
+        }
+        @media (prefers-color-scheme: light) {
+            :root{
+                --bg:#fafafa;
+                --bg-card:#fff;
+                --text:#212121;
+                --accent:#388e3c;
+                --danger:#d32f2f;
+                --border:#ddd;
+            }
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:var(--font);
+            background:var(--bg);
+            color:var(--text);
+            line-height:1.5;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:1rem;
+        }
+        h1{margin:1rem 0;font-size:2rem;text-align:center}
+        .container{
+            width:100%;
+            max-width:600px;
+            background:var(--bg-card);
+            padding:1.5rem;
+            border-radius:8px;
+            box-shadow:0 4px 12px rgba(0,0,0,0.2);
+            border:1px solid var(--border);
+        }
+        form{
+            display:flex;
+            flex-direction:column;
+            gap:0.75rem;
+        }
+        input[type=text]{
+            padding:0.75rem;
+            border:1px solid var(--border);
+            border-radius:4px;
+            background:var(--bg);
+            color:var(--text);
+        }
+        button{
+            padding:0.75rem;
+            border:none;
+            border-radius:4px;
+            cursor:pointer;
+            font-weight:600;
+            transition:background 0.2s;
+        }
+        #scanBtn{
+            background:var(--accent);
+            color:#fff;
+        }
+        #scanBtn:hover{background:#45a049}
+        .result{
+            margin-top:1rem;
+            display:none;
+            gap:1rem;
+            flex-direction:column;
+        }
+        .score{
+            font-size:2rem;
+            font-weight:bold;
+            text-align:center;
+        }
+        .grade{
+            font-size:1.5rem;
+            text-align:center;
+            margin-bottom:0.5rem;
+        }
+        .status-list{
+            list-style:none;
+            padding-left:0;
+        }
+        .status-list li{
+            display:flex;
+            justify-content:space-between;
+            padding:0.4rem 0;
+        }
+        .status-pass{color:var(--accent)}
+        .status-fail{color:var(--danger)}
+        .recommendations{
+            margin-top:1rem;
+        }
+        .recommendations ul{
+            list-style:disc inside;
+            margin-top:0.5rem;
+        }
+        .offers{
+            margin-top:2rem;
+            display:flex;
+            flex-direction:column;
+            gap:0.75rem;
+            align-items:center;
+        }
+        .offers a{
+            text-decoration:none;
+            padding:0.75rem 1.5rem;
+            background:#2196f3;
+            color:#fff;
+            border-radius:4px;
+            font-weight:600;
+            width:100%;
+            max-width:300px;
+            text-align:center;
+        }
+        .offers a:hover{background:#1976d2}
+        .back-link{
+            margin-top:1rem;
+            color:#90caf9;
+        }
+        @media (max-width:480px){
+            .container{padding:1rem}
+            h1{font-size:1.5rem}
+        }
+    </style>
+</head>
+<body>
+    <h1>Security Recon Scan</h1>
+    <div class="container">
+        <form id="scanForm">
+            <label for="domainInput">Masukkan Domain:</label>
+            <input type="text" id="domainInput" placeholder="contoh.com" required>
+            <button type="submit" id="scanBtn">Scan Keamanan Sekarang</button>
+        </form>
+
+        <div class="result" id="resultBox">
+            <div class="score" id="scoreBox"></div>
+            <div class="grade" id="gradeBox"></div>
+
+            <h3>Status Header Keamanan</h3>
+            <ul class="status-list" id="headersList"></ul>
+
+            <h3>Status DNS</h3>
+            <ul class="status-list" id="dnsList"></ul>
+
+            <div class="recommendations">
+                <h3>Rekomendasi Perbaikan</h3>
+                <ul id="recoList"></ul>
+            </div>
+        </div>
+
+        <div class="offers">
+            <a href="https://maco24.gumroad.com" target="_blank">Akses Pro / Full Audit Report (USD)</a>
+            <a href="https://lynk.id/r4scal" target="_blank">Bayar QRIS / E-Wallet (IDR)</a>
+            <a class="back-link" href="/index.html">← Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('scanForm');
+        const domainInput = document.getElementById('domainInput');
+        const resultBox = document.getElementById('resultBox');
+        const scoreBox = document.getElementById('scoreBox');
+        const gradeBox = document.getElementById('gradeBox');
+        const headersList = document.getElementById('headersList');
+        const dnsList = document.getElementById('dnsList');
+        const recoList = document.getElementById('recoList');
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const domain = domainInput.value.trim();
+            if (!domain) return;
+
+            // Reset UI
+            resultBox.style.display = 'none';
+            scoreBox.textContent = '';
+            gradeBox.textContent = '';
+            headersList.innerHTML = '';
+            dnsList.innerHTML = '';
+            recoList.innerHTML = '';
+
+            try {
+                const resp = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+                if (!resp.ok) throw new Error('Network response was not ok');
+                const data = await resp.json();
+
+                // Score & Grade
+                scoreBox.textContent = `Skor: ${data.score ?? 'N/A'}`;
+                gradeBox.textContent = `Grade: ${data.grade ?? 'N/A'}`;
+
+                // Headers
+                if (data.headers && typeof data.headers === 'object') {
+                    for (const [name, ok] of Object.entries(data.headers)) {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<span>${name}</span><span class="${ok ? 'status-pass' : 'status-fail'}">${ok ? '✔' : '✖'}</span>`;
+                        headersList.appendChild(li);
+                    }
+                }
+
+                // DNS
+                const dnsItems = [
+                    {label:'SPF', value:data.dns?.spf},
+                    {label:'DMARC', value:data.dns?.dmarc}
+                ];
+                dnsItems.forEach(item=>{
+                    const li=document.createElement('li');
+                    li.innerHTML=`<span>${item.label}</span><span class="${item.value ? 'status-pass' : 'status-fail'}">${item.value ? '✔' : '✖'}</span>`;
+                    dnsList.appendChild(li);
+                });
+
+                // Recommendations
+                if (Array.isArray(data.recommendations)) {
+                    data.recommendations.forEach(rec=>{
+                        const li=document.createElement('li');
+                        li.textContent=rec;
+                        recoList.appendChild(li);
+                    });
+                }
+
+                resultBox.style.display = 'flex';
+            } catch (err) {
+                alert('Terjadi kesalahan: ' + err.message);
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
