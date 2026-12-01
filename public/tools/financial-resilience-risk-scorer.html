@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Resilience & Cyber‑Risk Scorer</title>
+  <style>
+    :root {
+      --bg:#121212;
+      --card:#1e1e1e;
+      --text:#e0e0e0;
+      --accent:#4caf50;
+      --danger:#f44336;
+      --border:#333;
+      --radius:8px;
+      --gap:1rem;
+    }
+    @media (prefers-color-scheme: light) {
+      :root{
+        --bg:#fafafa;
+        --card:#fff;
+        --text:#212121;
+        --accent:#388e3c;
+        --danger:#d32f2f;
+        --border:#ddd;
+      }
+    }
+    body{
+      margin:0;
+      font-family:system-ui,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+    }
+    header{
+      padding:var(--gap);
+      text-align:center;
+      background:var(--card);
+      border-bottom:1px solid var(--border);
+    }
+    main{
+      flex:1;
+      padding:var(--gap);
+      max-width:960px;
+      margin:auto;
+      width:100%;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:calc(var(--gap)*1.5);
+      margin-bottom:var(--gap);
+      box-shadow:0 2px 4px rgba(0,0,0,0.2);
+    }
+    form{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--gap);
+      align-items:center;
+    }
+    input[type=text]{
+      flex:1;
+      padding:.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:transparent;
+      color:var(--text);
+    }
+    button{
+      padding:.75rem 1.5rem;
+      border:none;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:#fff;
+      cursor:pointer;
+      transition:background .2s;
+    }
+    button:hover{background:#66bb6a;}
+    .result{
+      display:none;
+      gap:var(--gap);
+    }
+    .score{
+      font-size:2.5rem;
+      font-weight:bold;
+      color:var(--accent);
+    }
+    .grade{
+      font-size:1.5rem;
+      font-weight:600;
+    }
+    .status{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:var(--gap);
+    }
+    .status div{
+      background:var(--card);
+      padding:.5rem .75rem;
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+    }
+    .status .ok{color:var(--accent);}
+    .status .fail{color:var(--danger);}
+    .recommendations{
+      list-style:disc inside;
+      margin:0;
+      padding-left:0;
+    }
+    .offers{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--gap);
+      justify-content:center;
+    }
+    .offers a{
+      text-decoration:none;
+      background:var(--accent);
+      color:#fff;
+      padding:.75rem 1.25rem;
+      border-radius:var(--radius);
+      transition:background .2s;
+    }
+    .offers a:hover{background:#66bb6a;}
+    footer{
+      text-align:center;
+      padding:var(--gap);
+      border-top:1px solid var(--border);
+    }
+    @media(max-width:600px){
+      .status{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Financial Resilience &amp; Cyber‑Risk Scorer</h1>
+  </header>
+  <main>
+    <section class="card">
+      <form id="scanForm">
+        <input type="text" id="domainInput" placeholder="Masukkan domain (contoh: example.com)" required>
+        <button type="submit">Scan Keamanan Sekarang</button>
+      </form>
+    </section>
+
+    <section class="card result" id="resultSection">
+      <div class="score" id="score">Score: 0</div>
+      <div class="grade" id="grade">Grade: -</div>
+
+      <h3>Status Header Keamanan</h3>
+      <div class="status" id="headerStatus"></div>
+
+      <h3>Status DNS</h3>
+      <div class="status" id="dnsStatus"></div>
+
+      <h3>Rekomendasi Perbaikan</h3>
+      <ul class="recommendations" id="recommendations"></ul>
+
+      <button id="downloadPdf" style="margin-top:var(--gap);background:#2196f3;">Unduh Laporan PDF</button>
+    </section>
+
+    <section class="card">
+      <h2>Upgrade ke Pro untuk Laporan Lengkap</h2>
+      <div class="offers">
+        <a href="https://maco24.gumroad.com" target="_blank">Akses Pro / Full Audit Report (USD)</a>
+        <a href="https://lynk.id/r4scal" target="_blank">Bayar QRIS / E‑Wallet (IDR)</a>
+      </div>
+    </section>
+
+    <footer>
+      <a href="/index.html">← Kembali ke Beranda</a>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('scanForm');
+    const domainInput = document.getElementById('domainInput');
+    const resultSection = document.getElementById('resultSection');
+    const scoreEl = document.getElementById('score');
+    const gradeEl = document.getElementById('grade');
+    const headerStatusEl = document.getElementById('headerStatus');
+    const dnsStatusEl = document.getElementById('dnsStatus');
+    const recommendationsEl = document.getElementById('recommendations');
+    const downloadBtn = document.getElementById('downloadPdf');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const domain = domainInput.value.trim();
+      if (!domain) return;
+      resultSection.style.display = 'none';
+      resultSection.style.opacity = 0;
+      try {
+        const res = await fetch('/.netlify/functions/security-recon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain })
+        });
+        if (!res.ok) throw new Error('Network response was not ok');
+        const data = await res.json();
+
+        // Populate score & grade
+        scoreEl.textContent = `Score: ${data.score ?? '-'}`
+        gradeEl.textContent = `Grade: ${data.grade ?? '-'}`;
+
+        // Populate header status
+        headerStatusEl.innerHTML = '';
+        if (data.headers && typeof data.headers === 'object') {
+          for (const [name, status] of Object.entries(data.headers)) {
+            const div = document.createElement('div');
+            div.innerHTML = `<strong>${name}:</strong> <span class="${status ? 'ok' : 'fail'}">${status ? '✅' : '❌'}</span>`;
+            headerStatusEl.appendChild(div);
+          }
+        }
+
+        // Populate DNS status
+        dnsStatusEl.innerHTML = '';
+        if (data.dns && typeof data.dns === 'object') {
+          for (const [name, status] of Object.entries(data.dns)) {
+            const div = document.createElement('div');
+            div.innerHTML = `<strong>${name}:</strong> <span class="${status ? 'ok' : 'fail'}">${status ? '✅' : '❌'}</span>`;
+            dnsStatusEl.appendChild(div);
+          }
+        }
+
+        // Recommendations
+        recommendationsEl.innerHTML = '';
+        if (Array.isArray(data.recommendations)) {
+          data.recommendations.forEach(rec => {
+            const li = document.createElement('li');
+            li.textContent = rec;
+            recommendationsEl.appendChild(li);
+          });
+        }
+
+        // Show result
+        resultSection.style.display = 'grid';
+        requestAnimationFrame(() => {
+          resultSection.style.opacity = 1;
+        });
+      } catch (err) {
+        alert('Terjadi kesalahan saat memindai: ' + err.message);
+      }
+    });
+
+    // Placeholder PDF download (replace with real implementation)
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob(
+        ['Laporan PDF tidak tersedia dalam demo.'],
+        { type: 'application/pdf' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${domainInput.value.trim()}-security-report.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

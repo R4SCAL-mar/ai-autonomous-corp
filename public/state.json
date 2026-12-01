@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-11-30T02:20:20.509Z",
+  "lastUpdated": "2026-12-01T03:08:48.546Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -12,7 +12,7 @@
       "quantTrading": 0,
       "trafficArbitrage": 0
     },
-    "isMonthEndLocked": true
+    "isMonthEndLocked": false
   },
   "activeVentures": [
     {
@@ -122,9 +122,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Harga pembelian dan penempatan (misal: $16 atau Rp 200.000)",
       "promo": "Penyelengkat dan persuasif"
+    },
+    {
+      "date": "2026-12-01",
+      "sector": "Finance & Risk Management",
+      "title": "Financial Resilience & Cyber-Risk Scorer",
+      "url": "/tools/financial-resilience-risk-scorer.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $29 (Pro Risk Report)",
+      "promo": "Dalam lanskap ekonomi digital yang volatil, ketahanan finansial tidak lagi hanya tentang likuiditas, tetapi juga ketahanan terhadap risiko siber dan operasional. Financial Resilience & Cyber-Risk Scorer kami mengubah data teknis keamanan infrastruktur Anda menjadi metrik risiko bisnis yang dapat dipahami oleh CFO. Dengan mengintegrasikan endpoint backend aktif untuk menskor kerentanan server secara real-time, alat ini membantu Anda mengkuantifikasi potensi kerugian akibat downtime atau pelanggaran data. Dapatkan visibilitas instan tentang bagaimana keamanan teknis Anda berdampak pada stabilitas finansial perusahaan, memungkinkan alokasi anggaran yang lebih cerdas dan perlindungan modal yang lebih kuat, semuanya dengan biaya operasional nol rupiah."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-01T03:08:48.546Z",
+      "summary": "[Finance & Risk Management] Merilis \"Financial Resilience & Cyber-Risk Scorer\" (Rp 0 (Free Tier) / $29 (Pro Risk Report))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-11-30T02:20:20.509Z",
       "summary": "[API Utility & Automated Security Compliance] Merilis \"API Utility & Automated Security Compliance\" (Harga pembelian dan penempatan (misal: $16 atau Rp 200.000))",
