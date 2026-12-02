@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-01T03:08:48.546Z",
+  "lastUpdated": "2026-12-02T03:16:44.971Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -131,9 +131,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $29 (Pro Risk Report)",
       "promo": "Dalam lanskap ekonomi digital yang volatil, ketahanan finansial tidak lagi hanya tentang likuiditas, tetapi juga ketahanan terhadap risiko siber dan operasional. Financial Resilience & Cyber-Risk Scorer kami mengubah data teknis keamanan infrastruktur Anda menjadi metrik risiko bisnis yang dapat dipahami oleh CFO. Dengan mengintegrasikan endpoint backend aktif untuk menskor kerentanan server secara real-time, alat ini membantu Anda mengkuantifikasi potensi kerugian akibat downtime atau pelanggaran data. Dapatkan visibilitas instan tentang bagaimana keamanan teknis Anda berdampak pada stabilitas finansial perusahaan, memungkinkan alokasi anggaran yang lebih cerdas dan perlindungan modal yang lebih kuat, semuanya dengan biaya operasional nol rupiah."
+    },
+    {
+      "date": "2026-12-02",
+      "sector": "Data Privacy Compliance",
+      "title": "Privacy Compliance Dashboard",
+      "url": "/tools/privacy-compliance-dashboard.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $14.99 (Pro Insights)",
+      "promo": "Jaga kepercayaan pelanggan dan hindari denda regulasi dengan Privacy Compliance Dashboard kami—platform satu‑pintu yang memantau, menilai, dan melaporkan kepatuhan GDPR, CCPA, dan regulasi lokal secara real‑time. Terintegrasi langsung dengan endpoint keamanan kami, alat ini menilai header HTTP, status HTTPS, serta konfigurasi DNS SPF/DMARC, memberi skor privasi yang mudah dipahami serta rekomendasi tindakan otomatis. Mulai gratis, upgrade untuk insight mendalam dan audit legal terjadwal."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-02T03:16:44.971Z",
+      "summary": "[Data Privacy Compliance] Merilis \"Privacy Compliance Dashboard\" (Rp 0 (Free Tier) / $14.99 (Pro Insights))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-01T03:08:48.546Z",
       "summary": "[Finance & Risk Management] Merilis \"Financial Resilience & Cyber-Risk Scorer\" (Rp 0 (Free Tier) / $29 (Pro Risk Report))",
