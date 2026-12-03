@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-02T03:16:44.971Z",
+  "lastUpdated": "2026-12-03T03:29:39.948Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -140,9 +140,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $14.99 (Pro Insights)",
       "promo": "Jaga kepercayaan pelanggan dan hindari denda regulasi dengan Privacy Compliance Dashboard kami—platform satu‑pintu yang memantau, menilai, dan melaporkan kepatuhan GDPR, CCPA, dan regulasi lokal secara real‑time. Terintegrasi langsung dengan endpoint keamanan kami, alat ini menilai header HTTP, status HTTPS, serta konfigurasi DNS SPF/DMARC, memberi skor privasi yang mudah dipahami serta rekomendasi tindakan otomatis. Mulai gratis, upgrade untuk insight mendalam dan audit legal terjadwal."
+    },
+    {
+      "date": "2026-12-03",
+      "sector": "AI Model Governance & Compliance",
+      "title": "AI Model Governance & Compliance Dashboard",
+      "url": "/tools/ai-model-governance-dashboard.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $24.99 (Pro Insights)",
+      "promo": "Amankan investasi AI Anda dengan platform terpadu yang menilai keamanan, keandalan, dan kepatuhan model‑machine‑learning secara real‑time. Dashboard ini menggabungkan cek header HTTP, status HTTPS, serta konfigurasi DNS SPF/DMARC melalui API keamanan kami, lalu menambahkan analisis bias, drift, dan audit jejak data untuk memberikan skor kepercayaan AI yang dapat dipresentasikan ke regulator, dewan, atau investor. Mulai gratis, upgrade untuk laporan mendalam, notifikasi otomatis, dan integrasi CI/CD—menjamin model Anda tetap etis, aman, dan siap bersaing."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-03T03:29:39.948Z",
+      "summary": "[AI Model Governance & Compliance] Merilis \"AI Model Governance & Compliance Dashboard\" (Rp 0 (Free Tier) / $24.99 (Pro Insights))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-02T03:16:44.971Z",
       "summary": "[Data Privacy Compliance] Merilis \"Privacy Compliance Dashboard\" (Rp 0 (Free Tier) / $14.99 (Pro Insights))",
