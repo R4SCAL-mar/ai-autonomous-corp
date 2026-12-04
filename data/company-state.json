@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-03T03:29:39.948Z",
+  "lastUpdated": "2026-12-04T02:59:34.553Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -149,9 +149,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $24.99 (Pro Insights)",
       "promo": "Amankan investasi AI Anda dengan platform terpadu yang menilai keamanan, keandalan, dan kepatuhan model‑machine‑learning secara real‑time. Dashboard ini menggabungkan cek header HTTP, status HTTPS, serta konfigurasi DNS SPF/DMARC melalui API keamanan kami, lalu menambahkan analisis bias, drift, dan audit jejak data untuk memberikan skor kepercayaan AI yang dapat dipresentasikan ke regulator, dewan, atau investor. Mulai gratis, upgrade untuk laporan mendalam, notifikasi otomatis, dan integrasi CI/CD—menjamin model Anda tetap etis, aman, dan siap bersaing."
+    },
+    {
+      "date": "2026-12-04",
+      "sector": "Incident Response & Threat Intelligence",
+      "title": "Rapid Incident Response & Threat Intelligence Hub",
+      "url": "/tools/incident-response-threat-intel.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $39.99 (Enterprise SLA)",
+      "promo": "Hilangkan kepanikan saat serangan siber terjadi dengan Rapid Incident Response & Threat Intelligence Hub kami. Alat ini mengubah data teknis mentah dari server Anda menjadi peta respons ancaman yang jelas dan terukur. Dengan mengintegrasikan endpoint backend aktif kami, platform ini secara real-time menganalisis skor keamanan HTTP headers, status HTTPS, dan konfigurasi DNS SPF/DMARC untuk mengidentifikasi vektor serangan potensial sebelum menjadi insiden kritis. Ideal untuk tim SOC dan IT Manager yang membutuhkan visibilitas ancaman instan tanpa biaya operasional berulang, memastikan respons yang cepat, terukur, dan efisien dalam melindungi aset digital perusahaan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-04T02:59:34.553Z",
+      "summary": "[Incident Response & Threat Intelligence] Merilis \"Rapid Incident Response & Threat Intelligence Hub\" (Rp 0 (Free Tier) / $39.99 (Enterprise SLA))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-03T03:29:39.948Z",
       "summary": "[AI Model Governance & Compliance] Merilis \"AI Model Governance & Compliance Dashboard\" (Rp 0 (Free Tier) / $24.99 (Pro Insights))",

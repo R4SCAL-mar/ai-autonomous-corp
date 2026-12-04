@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapid Incident Response & Threat Intelligence Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg-deep: #0a0f1a;
+            --card-bg: #161e2e;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(22, 30, 46, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .threat-heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .heatmap-cell {
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .status-critical { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #ef4444; }
+        .status-warning { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #f59e0b; }
+        .status-safe { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #10b981; }
+
+        .loader {
+            border-top-color: var(--accent-blue);
+            animation: spinner 1.5s linear infinite;
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grade-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0 auto;
+            border: 6px solid transparent;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        @media print {
+            .no-print { display: none; }
+            body { background: white; color: black; }
+            .glass-card { border: 1px solid #ccc; box-shadow: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="p-6 flex justify-between items-center border-b border-gray-800 no-print">
+        <div class="flex items-center space-x-3">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i class="fas fa-shield-virus text-xl"></i>
+            </div>
+            <span class="font-bold text-xl tracking-tight">RI-THUB <span class="text-blue-500 text-sm">v2.4</span></span>
+        </div>
+        <a href="/index.html" class="text-gray-400 hover:text-white transition">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Home
+        </a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <!-- Hero / Input Section -->
+        <section class="text-center mb-16 no-print">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+                Rapid Incident Response Hub
+            </h1>
+            <p class="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
+                Enter a domain to initiate real-time threat intelligence reconnaissance and security posture auditing.
+            </p>
+            
+            <div class="max-w-xl mx-auto relative">
+                <form id="scanForm" class="flex flex-col md:flex-row gap-3">
+                    <input 
+                        type="text" 
+                        id="domainInput" 
+                        placeholder="example.com" 
+                        required
+                        class="flex-grow bg-gray-900 border border-gray-700 rounded-lg px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg transition"
+                    >
+                    <button 
+                        type="submit" 
+                        id="scanBtn"
+                        class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-lg transition-all transform active:scale-95 flex items-center justify-center"
+                    >
+                        <span>Scan Keamanan Sekarang</span>
+                    </button>
+                </form>
+                <div id="errorMsg" class="text-red-500 mt-4 hidden"></div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden flex flex-col items-center py-20">
+            <div class="loader w-16 h-16 border-4 border-gray-700 rounded-full mb-4"></div>
+            <p class="text-blue-400 animate-pulse font-mono">RECONNAISSANCE IN PROGRESS...</p>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard" class="hidden space-y-8">
+            
+            <!-- Top Stats Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass-card p-8 flex flex-col items-center justify-center text-center">
+                    <h3 class="text-gray-400 uppercase text-xs tracking-widest mb-4">Security Score</h3>
+                    <div id="scoreCircle" class="grade-circle mb-4">A</div>
+                    <div id="scoreText" class="text-3xl font-bold">98/100</div>
+                </div>
+
+                <div class="glass-card p-8 lg:col-span-2">
+                    <h3 class="text-gray-400 uppercase text-xs tracking-widest mb-6">Threat Heatmap (Attack Vectors)</h3>
+                    <div id="heatmapGrid" class="threat-heatmap-grid">
+                        <!-- Dynamic cells -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Analysis -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Headers & DNS -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-card overflow-hidden">
+                        <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+                            <h3 class="font-bold text-lg">Security Headers & DNS Status</h3>
+                            <button onclick="window.print()" class="no-print text-sm text-blue-400 hover:underline">
+                                <i class="fas fa-download mr-1"></i> Export Report
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-800/50 text-gray-400">
+                                    <tr>
+                                        <th class="px-6 py-4">Parameter</th>
+                                        <th class="px-6 py-4">Status</th>
+                                        <th class="px-6 py-4">Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="analysisTable" class="divide-y divide-gray-800">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automated Playbook -->
+                <div class="lg:col-span-1">
+                    <div class="glass-card p-6 h-full">
+                        <h3 class="font-bold text-lg mb-4 flex items-center">
+                            <i class="fas fa-robot mr-2 text-blue-500"></i> Playbook Generator
+                        </h3>
+                        <div id="playbookContent" class="space-y-4 text-sm text-gray-300">
+                            <!-- Dynamic recommendations -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upsell Section -->
+            <div class="no-print grid grid-cols-1 md:grid-cols-2 gap-6 py-10">
+                <div class="bg-gradient-to-br from-blue-900/40 to-transparent p-8 rounded-2xl border border-blue-500/30">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="text-2xl font-bold">Enterprise SLA</h4>
+                            <p class="text-blue-400">$39.99 / Single Audit</p>
+                        </div>
+                        <span class="bg-blue-600 text-xs px-3 py-1 rounded-full font-bold uppercase">Recommended</span>
+                    </div>
+                    <ul class="text-sm text-gray-300 space-y-2 mb-8">
+                        <li><i class="fas fa-check text-blue-500 mr-2"></i> Detailed Vulnerability CVE Mapping</li>
+                        <li><i class="fas fa-check text-blue-500 mr-2"></i> Full PDF Audit Report Generation</li>
+                        <li><i class="fas fa-check text-blue-500 mr-2"></i> Historical Data Tracking</li>
+                    </ul>
+                    <a href="https://maco24.gumroad.com" target="_blank" class="block w-full text-center bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-bold transition">
+                        Akses Pro / Full Audit Report (USD)
+                    </a>
+                </div>
+
+                <div class="bg-gradient-to-br from-emerald-900/40 to-transparent p-8 rounded-2xl border border-emerald-500/30">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="text-2xl font-bold">Local Payment</h4>
+                            <p class="text-emerald-400">IDR (QRIS / E-Wallet)</p>
+                        </div>
+                    </div>
+                    <ul class="text-sm text-gray-300 space-y-2 mb-8">
+                        <li><i class="fas fa-check text-emerald-500 mr-2"></i> Direct Payment via QRIS</li>
+                        <li><i class="fas fa-check text-emerald-500 mr-2"></i> Instantly Unlocked</li>
+                        <li><i class="fas fa-check text-emerald-500 mr-2"></i> Support via WhatsApp</li>
+                    </ul>
+                    <a href="https://lynk.id/r4scal" target="_blank" class="block w-full text-center bg-emerald-600 hover:bg-emerald-500 py-3 rounded-lg font-bold transition">
+                        Bayar QRIS / E-Wallet (IDR)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-10 text-gray-600 text-sm no-print">
+        &copy; 2024 RI-THUB. High-Performance Security Intelligence.
+    </footer>
+
+    <script>
+        const scanForm = document.getElementById('scanForm');
+        const domainInput = document.getElementById('domainInput');
+        const loadingState = document.getElementById('loadingState');
+        const dashboard = document.getElementById('dashboard');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Mock playbooks database
+        const playbookTemplates = {
+            'HSTS': {
+                title: 'Implement HSTS',
+                fix: 'Add <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> to your server response headers.',
+                severity: 'high'
+            },
+            'CSP': {
+                title: 'Configure CSP',
+                fix: 'Define a <code>Content-Security-Policy</code> header to mitigate XSS and data injection attacks.',
+                severity: 'critical'
+            },
+            'SPF': {
+                title: 'Fix SPF Record',
+                fix: 'Add a valid SPF TXT record to your DNS. Example: <code>v=spf1 include:_spf.google.com ~all</code>',
+                severity: 'medium'
+            },
+            'DMARC': {
+                title: 'Deploy DMARC',
+                fix: 'Implement DMARC to prevent domain spoofing. Example: <code>_dmarc.domain.com TXT "v=DMARC1; p=reject;"</code>',
+                severity: 'high'
+            },
+            'X-Frame-Options': {
+                title: 'Prevent Clickjacking',
+                fix: 'Set <code>X-Frame-Options: DENY</code> or <code>SAMEORIGIN</code>.',
+                severity: 'medium'
+            }
+        };
+
+        scanForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = domainInput.value.trim();
+            
+            // Reset UI
+            errorMsg.classList.add('hidden');
+            dashboard.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('Security scan failed or service unavailable.');
+
+                const data = await response.json();
+                renderDashboard(data);
+            } catch (err) {
+                console.error(err);
+                errorMsg.textContent = "Error: Unable to reach scan engine. Please ensure the Netlify function is deployed.";
+                errorMsg.classList.remove('hidden');
+            } finally {
+                loadingState.classList.add('hidden');
+            }
+        });
+
+        function renderDashboard(data) {
+            dashboard.classList.remove('hidden');
+            
+            // 1. Score & Grade
+            const score = data.score || 0;
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreText = document.getElementById('scoreText');
+            
+            let grade = 'F';
+            let colorClass = 'text-red-500 border-red-500';
+            
+            if (score >= 90) { grade = 'A'; colorClass = 'text-emerald-500 border-emerald-500'; }
+            else if (score >= 80) { grade = 'B'; colorClass = 'text-blue-500 border-blue-500'; }
+            else if (score >= 70) { grade = 'C'; colorClass = 'text-yellow-500 border-yellow-500'; }
+            else if (score >= 60) { grade = 'D'; colorClass = 'text-orange-500 border-orange-500'; }
+
+            scoreCircle.textContent = grade;
+            scoreCircle.className = `grade-circle mb-4 ${colorClass}`;
+            scoreText.textContent = `${score}/100`;
+            scoreText.className = `text-3xl font-bold ${colorClass.split(' ')[0]}`;
+
+            // 2. Heatmap
+            const heatmapGrid = document.getElementById('heatmapGrid');
+            heatmapGrid.innerHTML = '';
+            const vectors = [
+                { name: 'Headers', risk: data.header_risk || 50 },
+                { name: 'DNS Security', risk: data.dns_risk || 50 },
+                { name: 'SSL/TLS', risk: data.ssl_risk || 10 },
+                { name: 'IP Integrity', risk: data.ip_risk || 20 },
+                { name: 'Protocol', risk: data.protocol_risk || 30 }
+            ];
+
+            vectors.forEach(v => {
+                const cell = document.createElement('div');
+                let statusClass = 'status-safe';
+                if (v.risk > 60) statusClass = 'status-critical';
+                else if (v.risk > 30) statusClass = 'status-warning';
+                
+                cell.className = `heatmap-cell ${statusClass}`;
+                cell.innerHTML = `
+                    <span class="text-[10px] uppercase opacity-70">${v.name}</span>
+                    <span class="text-lg font-bold">${v.risk}%</span>
+                `;
+                heatmapGrid.appendChild(cell);
+            });
+
+            // 3. Analysis Table
+            const tableBody = document.getElementById('analysisTable');
+            tableBody.innerHTML = '';
+            
+            // Merge headers and DNS for display
+            const combinedResults = [
+                ...Object.entries(data.headers || {}).map(([k, v]) => ({ param: k, status: v.status, val: v.value })),
+                ...Object.entries(data.dns || {}).map(([k, v]) => ({ param: `DNS: ${k}`, status: v.status, val: v.value }))
+            ];
+
+            combinedResults.forEach(row => {
+                const tr = document.createElement('tr');
+                const statusColor = row.status === 'pass' ? 'text-emerald-400' : (row.status === 'fail' ? 'text-red-400' : 'text-yellow-400');
+                const icon = row.status === 'pass' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+                
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium">${row.param}</td>
+                    <td class="px-6 py-4 ${statusColor}"><i class="fas ${icon} mr-2"></i>${row.status.toUpperCase()}</td>
+                    <td class="px-6 py-4 mono text-xs text-gray-500 truncate max-w-[200px]">${row.val}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // 4. Playbook Generator
+            const playbookContent = document.getElementById('playbookContent');
+            playbookContent.innerHTML = '';
+            let hasIssues = false;
+
+            // Scan for issues in headers and dns
+            const issues = [];
+            Object.entries(data.headers || {}).forEach(([k, v]) => { if (v.status !== 'pass') issues.push(k); });
+            Object.entries(data.dns || {}).forEach(([k, v]) => { if (v.status !== 'pass') issues.push(k.replace('DNS: ', '')); });
+
+            if (issues.length === 0) {
+                playbookContent.innerHTML = `<div class="text-emerald-500"><i class="fas fa-shield-alt mr-2"></i>No immediate mitigations required.</div>`;
+            } else {
+                issues.forEach(issueKey => {
+                    // Match logic for generic names
+                    const templateKey = Object.keys(playbookTemplates).find(tk => issueKey.toLowerCase().includes(tk.toLowerCase())) || issueKey;
+                    const template = playbookTemplates[templateKey];
+                    
+                    if (template) {
+                        hasIssues = true;
+                        const div = document.createElement('div');
+                        div.className = `p-3 rounded bg-gray-800 border-l-4 ${template.severity === 'critical' ? 'border-red-500' : 'border-yellow-500'}`;
+                        div.innerHTML = `
+                            <div class="font-bold text-white">${template.title}</div>
+                            <div class="text-xs mt-1 text-gray-400">${template.fix}</div>
+                        `;
+                        playbookContent.appendChild(div);
+                    }
+                });
+                if (!hasIssues) playbookContent.innerHTML = '<div class="text-gray-500 italic">No specific templates found for detected vulnerabilities. Consult security documentation.</div>';
+            }
+        }
+    </script>
+</body>
+</html>
