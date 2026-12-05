@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Security Gatekeeper & Compliance Shield</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --accent: #6366f1;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gauge-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+        .gauge-circle-bg {
+            fill: none;
+            stroke: #334155;
+            stroke-width: 12;
+        }
+        .gauge-circle-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-out, stroke 0.5s ease;
+        }
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .pulse {
+            animation: pulse-animation 2s infinite;
+        }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0px rgba(99, 102, 241, 0.4); }
+            100% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+        }
+        .loading-shimmer {
+            background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Navbar -->
+    <nav class="p-6 flex justify-between items-center max-w-7xl mx-auto">
+        <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-2 rounded-lg">
+                <i data-lucide="shield-check" class="text-white w-6 h-6"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight">Gatekeeper<span class="text-indigo-500">Shield</span></span>
+        </div>
+        <a href="/index.html" class="text-slate-400 hover:text-white transition-colors text-sm font-medium">← Back to Home</a>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 pt-12">
+        <!-- Hero / Input Section -->
+        <div class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+                API Security Gatekeeper
+            </h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
+                Enter your API endpoint or backend domain to perform a deep security compliance scan.
+            </p>
+            
+            <form id="scanForm" class="relative max-w-2xl mx-auto">
+                <input 
+                    type="text" 
+                    id="domainInput" 
+                    placeholder="e.g., api.example.com" 
+                    required
+                    class="w-full bg-slate-800/50 border border-slate-700 rounded-2xl py-4 px-6 pr-40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-lg"
+                >
+                <button 
+                    type="submit" 
+                    id="scanBtn"
+                    class="absolute right-2 top-2 bottom-2 bg-indigo-600 hover:bg-indigo-500 text-white px-6 rounded-xl font-semibold transition-all flex items-center gap-2"
+                >
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    Scan & Secure
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State (Hidden) -->
+        <div id="loadingState" class="hidden space-y-6">
+            <div class="h-64 w-full loading-shimmer rounded-3xl"></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="h-32 loading-shimmer rounded-2xl"></div>
+                <div class="h-32 loading-shimmer rounded-2xl"></div>
+                <div class="h-32 loading-shimmer rounded-2xl"></div>
+            </div>
+        </div>
+
+        <!-- Results Dashboard (Hidden) -->
+        <div id="resultsDashboard" class="hidden space-y-8">
+            
+            <!-- Top Row: Score & Grade -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-1 glass rounded-3xl p-8 flex flex-col items-center justify-center text-center">
+                    <div class="gauge-container">
+                        <svg class="gauge-svg w-full h-full" viewBox="0 0 100 100">
+                            <circle class="gauge-circle-bg" cx="50" cy="50" r="45"></circle>
+                            <circle id="gaugeProgress" class="gauge-circle-progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="scoreText" class="text-4xl font-bold">0</span>
+                            <span class="text-slate-400 text-xs uppercase tracking-widest">Score</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 glass rounded-3xl p-8 flex flex-col justify-center">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span id="gradeBadge" class="text-5xl font-black px-6 py-2 rounded-2xl bg-indigo-500/20 text-indigo-400">A</span>
+                        <div>
+                            <h3 class="text-2xl font-bold">Security Posture</h3>
+                            <p id="statusSummary" class="text-slate-400">Analysis complete. System is robust.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 mt-4">
+                        <button id="copyBtn" class="flex items-center gap-2 text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg transition-all">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Copy Security Report
+                        </button>
+                        <button id="monitorBtn" class="flex items-center gap-2 text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg transition-all">
+                            <i data-lucide="activity" class="w-4 h-4"></i> Live Monitor
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Checklist -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass rounded-3xl p-8">
+                    <h4 class="text-lg font-semibold mb-6 flex items-center gap-2">
+                        <i data-lucide="list-checks" class="text-indigo-400"></i> Component Status
+                    </h4>
+                    <div class="space-y-4" id="checklistContainer">
+                        <!-- Dynamic Content -->
+                    </div>
+                </div>
+
+                <div class="glass rounded-3xl p-8">
+                    <h4 class="text-lg font-semibold mb-6 flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="text-amber-400"></i> Recommendations
+                    </h4>
+                    <ul id="recommendationList" class="space-y-3 text-slate-300">
+                        <!-- Dynamic Content -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing / CTA Section -->
+        <div class="mt-24 pt-16 border-t border-slate-800">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Ready for Full Compliance?</h2>
+                <p class="text-slate-400">Get detailed vulnerability reports, continuous monitoring, and team access.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                <!-- Pro Plan -->
+                <a href="https://maco24.gumroad.com" target="_blank" class="group glass p-8 rounded-3xl text-center hover:border-indigo-500 transition-all transform hover:-translate-y-2">
+                    <span class="text-indigo-400 font-semibold uppercase tracking-widest text-xs">Pro API Gateway</span>
+                    <div class="text-4xl font-bold my-4">$19.99<span class="text-lg text-slate-500">/mo</span></div>
+                    <ul class="text-slate-400 text-sm space-y-3 mb-8 text-left inline-block">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Full Audit PDF</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 24/7 Real-time Alerts</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Compliance Certificates</li>
+                    </ul>
+                    <div class="w-full bg-indigo-600 group-hover:bg-indigo-500 py-3 rounded-xl font-bold transition-colors">Akses Pro (USD)</div>
+                </a>
+
+                <!-- Local Plan -->
+                <a href="https://lynk.id/r4scal" target="_blank" class="group glass p-8 rounded-3xl text-center hover:border-emerald-500 transition-all transform hover:-translate-y-2">
+                    <span class="text-emerald-400 font-semibold uppercase tracking-widest text-xs">Local Payment</span>
+                    <div class="text-4xl font-bold my-4">IDR<span class="text-lg text-slate-500"> Support</span></div>
+                    <ul class="text-slate-400 text-sm space-y-3 mb-8 text-left inline-block">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> QRIS / E-Wallet</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Instant Activation</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Local Support</li>
+                    </ul>
+                    <div class="w-full bg-emerald-600 group-hover:bg-emerald-500 py-3 rounded-xl font-bold transition-colors">Bayar QRIS (IDR)</div>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 text-center text-slate-500 text-sm py-10">
+        &copy; 2024 API Security Gatekeeper. All rights reserved.
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const scanForm = document.getElementById('scanForm');
+        const domainInput = document.getElementById('domainInput');
+        const scanBtn = document.getElementById('scanBtn');
+        const loadingState = document.getElementById('loadingState');
+        const resultsDashboard = document.getElementById('resultsDashboard');
+        const gaugeProgress = document.getElementById('gaugeProgress');
+        const scoreText = document.getElementById('scoreText');
+        const gradeBadge = document.getElementById('gradeBadge');
+        const statusSummary = document.getElementById('statusSummary');
+        const checklistContainer = document.getElementById('checklistContainer');
+        const recommendationList = document.getElementById('recommendationList');
+        const monitorBtn = document.getElementById('monitorBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        let monitorInterval = null;
+        let lastResults = null;
+
+        // Configuration
+        const CIRCUMFERENCE = 2 * Math.PI * 45;
+
+        async function performScan(domain) {
+            // UI Updates
+            loadingState.classList.remove('hidden');
+            resultsDashboard.classList.add('hidden');
+            scanBtn.disabled = true;
+            scanBtn.classList.add('opacity-50');
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('Scan failed. Please ensure the endpoint is reachable.');
+
+                const data = await response.json();
+                lastResults = data;
+                updateDashboard(data);
+            } catch (err) {
+                alert(`Error: ${err.message}. (Note: This requires a working Netlify function environment)`);
+                console.error(err);
+            } finally {
+                loadingState.classList.add('hidden');
+                resultsDashboard.classList.remove('hidden');
+                scanBtn.disabled = false;
+                scanBtn.classList.remove('opacity-50');
+            }
+        }
+
+        function updateDashboard(data) {
+            // 1. Update Gauge
+            const offset = CIRCUMFERENCE - (data.score / 100) * CIRCUMFERENCE;
+            gaugeProgress.style.strokeDashoffset = offset;
+            scoreText.innerText = data.score;
+            
+            // Color logic
+            let color = '#ef4444'; // Red
+            if (data.score >= 80) color = '#10b981'; // Green
+            else if (data.score >= 50) color = '#f59e0b'; // Amber
+            gaugeProgress.style.stroke = color;
+
+            // 2. Update Grade
+            gradeBadge.innerText = data.grade;
+            gradeBadge.style.color = color;
+            gradeBadge.style.backgroundColor = `${color}22`; // transparency
+
+            // 3. Update Summary
+            statusSummary.innerText = data.score > 70 ? 'System security is healthy.' : 'Security vulnerabilities detected.';
+
+            // 4. Update Checklist
+            checklistContainer.innerHTML = '';
+            const checklistItems = [
+                { label: 'HTTPS Encryption', status: data.details.https },
+                { label: 'Security Headers', status: data.details.headers_complete },
+                { label: 'DNS SPF Record', status: data.details.dns_spf },
+                { label: 'DNS DMARC Record', status: data.details.dns_dmarc }
+            ];
+
+            checklistItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 rounded-xl bg-slate-800/40';
+                div.innerHTML = `
+                    <span class="text-slate-300">${item.label}</span>
+                    <span class="flex items-center gap-2">
+                        <span class="text-xs font-medium ${item.status ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${item.status ? 'SECURE' : 'VULNERABLE'}
+                        </span>
+                        <span class="status-dot ${item.status ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                    </span>
+                `;
+                checklistContainer.appendChild(div);
+            });
+
+            // 5. Update Recommendations
+            recommendationList.innerHTML = '';
+            if (data.recommendations.length === 0) {
+                recommendationList.innerHTML = '<li class="text-emerald-400 flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> No immediate actions required.</li>';
+            } else {
+                data.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-3 text-sm';
+                    li.innerHTML = `<i data-lucide="arrow-right-circle" class="w-4 h-4 text-indigo-400 mt-0.5 flex-shrink-0"></i> <span>${rec}</span>`;
+                    recommendationList.appendChild(li);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // Copy function
+        copyBtn.addEventListener('click', () => {
+            if (!lastResults) return;
+            const report = `
+# Security Audit Report: ${domainInput.value}
+- **Score:** ${lastResults.score}/100 (${lastResults.grade})
+- **HTTPS:** ${lastResults.details.https ? '✅' : '❌'}
+- **Headers:** ${lastResults.details.headers_complete ? '✅' : '❌'}
+- **SPF:** ${lastResults.details.dns_spf ? '✅' : '❌'}
+- **DMARC:** ${lastResults.details.dns_dmarc ? '✅' : '❌'}
+
+## Recommendations
+${lastResults.recommendations.map(r => `- ${r}`).join('\n')}
+            `.trim();
+
+            navigator.clipboard.writeText(report).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Copied!`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                }, 2000);
+            });
+        });
+
+        // Live Monitor
+        monitorBtn.addEventListener('click', () => {
+            if (monitorInterval) {
+                clearInterval(monitorInterval);
+                monitorInterval = null;
+                monitorBtn.innerHTML = `<i data-lucide="activity" class="w-4 h-4"></i> Live Monitor`;
+                monitorBtn.classList.replace('bg-rose-600', 'bg-slate-700');
+                monitorBtn.classList.remove('pulse');
+            } else {
+                monitorBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i> Stop Monitor`;
+                monitorBtn.classList.replace('bg-slate-700', 'bg-rose-600');
+                monitorBtn.classList.add('pulse');
+                monitorInterval = setInterval(() => {
+                    performScan(domainInput.value);
+                }, 60000);
+            }
+            lucide.createIcons();
+        });
+
+        // Form Submit
+        scanForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            performScan(domainInput.value);
+        });
+
+        // Initial Gauge setup
+        gaugeProgress.style.strokeDasharray = CIRCUMFERENCE;
+        gaugeProgress.style.strokeDashoffset = CIRCUMFERENCE;
+    </script>
+</body>
+</html>
