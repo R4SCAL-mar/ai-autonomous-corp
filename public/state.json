@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-06T02:09:53.559Z",
+  "lastUpdated": "2026-12-07T02:17:22.205Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -175,9 +175,23 @@
       "url": "/tools/sektor-sektorsektor-sektor.html",
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Harga jual (misal: $12 atau Rp 150.000)"
+    },
+    {
+      "date": "2026-12-07",
+      "sector": "Sustainability & Carbon Footprint Analytics",
+      "title": "Carbon Impact & Sustainability Dashboard",
+      "url": "/tools/sustainability-carbon-analytics.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $19.99 (Pro Insights)",
+      "promo": "Optimalkan jejak lingkungan digital perusahaan Anda dengan dashboard berbasis AI yang mengukur, melaporkan, dan memberi rekomendasi pengurangan emisi karbon dari infrastruktur web. Dengan integrasi real‑time ke endpoint keamanan kami, alat ini menilai header HTTP, status HTTPS, serta konfigurasi DNS SPF/DMARC untuk memastikan bahwa setiap permintaan tidak hanya aman, tetapi juga efisien energi, membantu Anda memenuhi regulasi ESG dan meningkatkan reputasi brand secara instan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-07T02:17:22.205Z",
+      "summary": "[Sustainability & Carbon Footprint Analytics] Merilis \"Carbon Impact & Sustainability Dashboard\" (Rp 0 (Free Tier) / $19.99 (Pro Insights))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-06T02:09:53.559Z",
       "summary": "[Halaman Web Security] Merilis \"Seo & Web Security Tool\" (Harga jual (misal: $12 atau Rp 150.000))",
