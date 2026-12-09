@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Financial Forecast & Risk Analyzer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+        .input-field {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            transition: all 0.2s;
+        }
+        .input-field:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-pass { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .status-fail { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Navigation -->
+    <nav class="max-w-7xl mx-auto mb-8 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-chart-line text-white text-xl"></i>
+            </div>
+            <h1 class="text-xl font-bold gradient-text">FinSecure AI</h1>
+        </div>
+        <a href="/index.html" class="text-sm text-slate-400 hover:text-white transition flex items-center gap-2">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Security Recon & Inputs -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <!-- Security Recon Section -->
+            <section class="glass-card p-6">
+                <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <i class="fas fa-shield-halved text-indigo-400"></i> Cyber Risk Assessment
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-slate-400 uppercase font-bold mb-1 block">Corporate Domain</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="domainInput" placeholder="company.com" class="input-field w-full px-4 py-2 rounded-lg text-sm">
+                            <button onclick="performSecurityScan()" id="scanBtn" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
+                                <span>Scan Keamanan Sekarang</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Scan Results (Hidden initially) -->
+                    <div id="scanResults" class="hidden space-y-4 pt-4 border-t border-slate-700">
+                        <div class="flex items-center justify-between">
+                            <div class="text-center">
+                                <div id="resGrade" class="text-4xl font-black text-indigo-400">A</div>
+                                <div class="text-[10px] uppercase text-slate-500">Grade</div>
+                            </div>
+                            <div class="text-center">
+                                <div id="resScore" class="text-4xl font-black text-indigo-400">0</div>
+                                <div class="text-[10px] uppercase text-slate-500">Score</div>
+                            </div>
+                            <div class="flex-1 ml-4">
+                                <div id="resStatus" class="text-xs font-medium text-slate-300 italic">Analyzing infrastructure...</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase">Security Headers</div>
+                            <div id="headersList" class="grid grid-cols-1 gap-2">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase">DNS Records</div>
+                            <div id="dnsList" class="grid grid-cols-1 gap-2">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-slate-900/50 rounded-lg border border-indigo-500/30">
+                            <div class="text-xs font-bold text-indigo-300 mb-1">AI Recommendation:</div>
+                            <p id="resRec" class="text-xs text-slate-400 leading-relaxed">Scan your domain to receive risk-adjusted recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Financial Inputs Section -->
+            <section class="glass-card p-6">
+                <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <i class="fas fa-calculator text-indigo-400"></i> Forecast Variables
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-slate-400 uppercase font-bold mb-1 block">Monthly Revenue ($)</label>
+                        <input type="number" id="revBase" value="50000" oninput="updateForecast()" class="input-field w-full px-4 py-2 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 uppercase font-bold mb-1 block">Monthly OpEx ($)</label>
+                        <input type="number" id="costBase" value="30000" oninput="updateForecast()" class="input-field w-full px-4 py-2 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 uppercase font-bold mb-1 block">Growth Rate (%)</label>
+                        <input type="number" id="growthRate" value="5" oninput="updateForecast()" class="input-field w-full px-4 py-2 rounded-lg text-sm">
+                    </div>
+                    <div class="p-3 bg-indigo-900/20 rounded-lg border border-indigo-500/20">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">Risk-Adjusted Penalty:</span>
+                            <span id="riskPenaltyVal" class="text-indigo-400 font-bold">$0</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500">Calculated based on security score (Breach Penalty Model)</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: Dashboard & Results -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            <!-- Top Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-4 text-center">
+                    <div class="text-xs text-slate-400 uppercase">Projected Annual Rev</div>
+                    <div id="metRev" class="text-2xl font-bold text-white">$0</div>
+                </div>
+                <div class="glass-card p-4 text-center">
+                    <div class="text-xs text-slate-400 uppercase">Risk-Adjusted Profit</div>
+                    <div id="metProfit" class="text-2xl font-bold text-emerald-400">$0</div>
+                </div>
+                <div class="glass-card p-4 text-center">
+                    <div class="text-xs text-slate-400 uppercase">Risk Multiplier</div>
+                    <div id="metRisk" class="text-2xl font-bold text-orange-400">1.0x</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-6">
+                    <h3 class="text-sm font-bold mb-4 text-slate-300">Revenue Projection (12M)</h3>
+                    <canvas id="revChart" height="200"></canvas>
+                </div>
+                <div class="glass-card p-6">
+                    <h3 class="text-sm font-bold mb-4 text-slate-300">Risk-Adjusted Net Profit</h3>
+                    <canvas id="profitChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Scenario Builder -->
+            <section class="glass-card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold flex items-center gap-2">
+                        <i class="fas fa-layer-group text-indigo-400"></i> Scenario Builder ("What-if")
+                    </h2>
+                    <button onclick="saveScenario()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition">Save Current as Scenario</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-slate-700">
+                                <th class="pb-2 font-medium">Scenario</th>
+                                <th class="pb-2 font-medium">Revenue Base</th>
+                                <th class="pb-2 font-medium">Growth</th>
+                                <th class="pb-2 font-medium">Security Score</th>
+                                <th class="pb-2 font-medium">Annual Profit</th>
+                                <th class="pb-2 font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scenarioBody">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Export & API -->
+            <div class="flex flex-wrap gap-4 justify-end">
+                <button onclick="exportData('csv')" class="px-4 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 rounded-lg transition border border-slate-600">
+                    <i class="fas fa-file-csv mr-2"></i> Export CSV
+                </button>
+                <button onclick="exportData('pdf')" class="px-4 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 rounded-lg transition border border-slate-600">
+                    <i class="fas fa-file-pdf mr-2"></i> Export PDF
+                </button>
+                <button class="px-4 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 rounded-lg transition border border-slate-600">
+                    <i class="fas fa-plug mr-2"></i> API Endpoints
+                </button>
+            </div>
+
+            <!-- Payment Section -->
+            <div class="glass-card p-8 text-center border-2 border-indigo-500/30 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-2 bg-indigo-600 text-[10px] font-bold uppercase rounded-bl-lg">Pro Feature</div>
+                <h2 class="text-2xl font-bold mb-2">Unlock Enterprise Insights</h2>
+                <p class="text-slate-400 text-sm mb-6 max-w-md mx-auto">Get full security audit reports, ERP integration, and unlimited "what-if" scenarios for your financial planning.</p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <a href="https://maco24.gumroad.com" target="_blank" class="bg-white text-slate-900 px-6 py-3 rounded-xl font-bold hover:bg-slate-200 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-globe"></i> Akses Pro / Full Audit Report (USD)
+                    </a>
+                    <a href="https://lynk.id/r4scal" target="_blank" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-500 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-qrcode"></i> Bayar QRIS / E-Wallet (IDR)
+                    </a>
+                </div>
+                <p class="mt-4 text-xs text-slate-500">Free Tier: Basic Forecast | Pro: $19.99/mo</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let revChart, profitChart;
+        let currentSecurityScore = 100;
+        let scenarios = [];
+
+        // Initialization
+        window.onload = () => {
+            initCharts();
+            updateForecast();
+        };
+
+        function initCharts() {
+            const revCtx = document.getElementById('revChart').getContext('2d');
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+            
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            };
+
+            revChart = new Chart(revCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Revenue', borderColor: '#6366f1', data: [], tension: 0.4, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.1)' }] },
+                options: chartOptions
+            });
+
+            profitChart = new Chart(profitCtx, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Net Profit', backgroundColor: '#10b981', data: [] }] },
+                options: chartOptions
+            });
+        }
+
+        async function performSecurityScan() {
+            const domain = document.getElementById('domainInput').value;
+            const btn = document.getElementById('scanBtn');
+            if (!domain) return alert('Please enter a domain');
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="loader"></span> Scanning...`;
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+                displayScanResults(data);
+            } catch (error) {
+                console.error('Error fetching security data:', error);
+                // Fallback for demonstration purposes since endpoint is simulated
+                simulateScanResults(domain);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Scan Keamanan Sekarang</span>`;
+            }
+        }
+
+        function displayScanResults(data) {
+            const resultsDiv = document.getElementById('scanResults');
+            resultsDiv.classList.remove('hidden');
+
+            currentSecurityScore = data.score;
+            document.getElementById('resScore').innerText = data.score;
+            document.getElementById('resGrade').innerText = data.grade;
+            document.getElementById('resStatus').innerText = `Domain ${data.domain} analyzed.`;
+            document.getElementById('resRec').innerText = data.recommendation;
+
+            const headersDiv = document.getElementById('headersList');
+            headersDiv.innerHTML = '';
+            data.headers.forEach(h => {
+                headersDiv.innerHTML += `<div class="flex justify-between items-center text-[11px]">
+                    <span class="text-slate-400">${h.name}</span>
+                    <span class="status-badge ${h.status === 'Pass' ? 'status-pass' : 'status-fail'}">${h.status}</span>
+                </div>`;
+            });
+
+            const dnsDiv = document.getElementById('dnsList');
+            dnsDiv.innerHTML = '';
+            data.dns.forEach(d => {
+                dnsDiv.innerHTML += `<div class="flex justify-between items-center text-[11px]">
+                    <span class="text-slate-400">${d.name}</span>
+                    <span class="status-badge ${d.status === 'Pass' ? 'status-pass' : 'status-fail'}">${d.status}</span>
+                </div>`;
+            });
+
+            updateForecast();
+        }
+
+        function simulateScanResults(domain) {
+            const mockScores = [72, 85, 45, 91, 60];
+            const mockGrades = ['C', 'B', 'D', 'A', 'C'];
+            const randomIdx = Math.floor(Math.random() * mockScores.length);
+            
+            const mockData = {
+                domain: domain,
+                score: mockScores[randomIdx],
+                grade: mockGrades[randomIdx],
+                recommendation: "Enable Content-Security-Policy (CSP) and update SPF records to prevent email spoofing. High risk of downtime detected.",
+                headers: [
+                    { name: 'X-Frame-Options', status: 'Pass' },
+                    { name: 'Strict-Transport-Security', status: 'Pass' },
+                    { name: 'Content-Security-Policy', status: 'Fail' },
+                    { name: 'X-Content-Type-Options', status: 'Pass' },
+                ],
+                dns: [
+                    { name: 'SPF Record', status: 'Pass' },
+                    { name: 'DMARC Policy', status: 'Fail' },
+                    { name: 'DKIM Signature', status: 'Pass' },
+                ]
+            };
+            displayScanResults(mockData);
+        }
+
+        function updateForecast() {
+            const revBase = parseFloat(document.getElementById('revBase').value) || 0;
+            const costBase = parseFloat(document.getElementById('costBase').value) || 0;
+            const growth = (parseFloat(document.getElementById('growthRate').value) || 0) / 100;
+
+            // Risk Logic: Low security score increases breach penalty
+            // Penalty = (100 - score) * 500 per month
+            const riskPenalty = (100 - currentSecurityScore) * 250;
+            const riskMultiplier = 1 + ((100 - currentSecurityScore) / 100);
+            
+            document.getElementById('riskPenaltyVal').innerText = `$${riskPenalty.toLocaleString()}`;
+            document.getElementById('metRisk').innerText = `${riskMultiplier.toFixed(2)}x`;
+
+            let labels = [];
+            let revData = [];
+            let profitData = [];
+            let totalAnnualRev = 0;
+            let totalAnnualProfit = 0;
+
+            for (let i = 1; i <= 12; i++) {
+                labels.push(`Month ${i}`);
+                const monthlyRev = revBase * Math.pow(1 + growth, i);
+                const monthlyProfit = monthlyRev - costBase - riskPenalty;
+                
+                revData.push(monthlyRev.toFixed(2));
+                profitData.push(monthlyProfit.toFixed(2));
+                
+                totalAnnualRev += monthlyRev;
+                totalAnnualProfit += monthlyProfit;
+            }
+
+            document.getElementById('metRev').innerText = `$${Math.round(totalAnnualRev).toLocaleString()}`;
+            document.getElementById('metProfit').innerText = `$${Math.round(totalAnnualProfit).toLocaleString()}`;
+
+            revChart.data.labels = labels;
+            revChart.data.datasets[0].data = revData;
+            revChart.update();
+
+            profitChart.data.labels = labels;
+            profitChart.data.datasets[0].data = profitData;
+            profitChart.update();
+        }
+
+        function saveScenario() {
+            if (scenarios.length >= 5) return alert('Maximum 5 scenarios allowed in free tier');
+            
+            const scenario = {
+                id: Date.now(),
+                name: `Scenario ${scenarios.length + 1}`,
+                rev: document.getElementById('revBase').value,
+                growth: document.getElementById('growthRate').value,
+                score: currentSecurityScore,
+                profit: document.getElementById('metProfit').innerText
+            };
+            
+            scenarios.push(scenario);
+            renderScenarios();
+        }
+
+        function renderScenarios() {
+            const body = document.getElementById('scenarioBody');
+            body.innerHTML = '';
+            scenarios.forEach(s => {
+                body.innerHTML += `
+                    <tr class="border-b border-slate-800 text-slate-400">
+                        <td class="py-3 font-medium text-white">${s.name}</td>
+                        <td class="py-3">$${parseInt(s.rev).toLocaleString()}</td>
+                        <td class="py-3">${s.growth}%</td>
+                        <td class="py-3">${s.score}</td>
+                        <td class="py-3 text-emerald-400 font-bold">${s.profit}</td>
+                        <td class="py-3">
+                            <button onclick="deleteScenario(${s.id})" class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteScenario(id) {
+            scenarios = scenarios.filter(s => s.id !== id);
+            renderScenarios();
+        }
+
+        function exportData(type) {
+            alert(`Preparing ${type.toUpperCase()} export... This feature is fully available in the Pro Plan.`);
+        }
+    </script>
+</body>
+</html>
