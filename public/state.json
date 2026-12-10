@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-09T02:19:06.496Z",
+  "lastUpdated": "2026-12-10T02:49:26.715Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -202,9 +202,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $19.99 (Pro Forecast)",
       "promo": "Dapatkan proyeksi keuangan real‑time yang akurat dengan AI‑Powered Financial Forecast Calculator. Menggabungkan data keamanan server via endpoint keamanan kami, alat ini menilai risiko operasional dan menyesuaikan perkiraan arus kas, EBITDA, dan kebutuhan modal, memberi CFO pandangan holistik tentang dampak keamanan terhadap profitabilitas. Mulai gratis, upgrade untuk skenario “what‑if” lanjutan dan laporan investor."
+    },
+    {
+      "date": "2026-12-10",
+      "sector": "Cyber Resilience & Business Continuity",
+      "title": "Cyber Resilience & Business Continuity Platform",
+      "url": "/tools/cyber-resilience-business-continuity.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $29.99 (Pro Plan)",
+      "promo": "Pastikan operasi bisnis tetap berjalan tanpa henti meski menghadapi serangan siber. Platform ini menggabungkan analisis risiko real‑time, simulasi skenario outage, dan integrasi API keamanan kami untuk menilai kesehatan HTTP headers, HTTPS, serta SPF/DMARC. Dengan dashboard interaktif, tim TI dapat memprioritaskan mitigasi, mengatur recovery plans, dan melaporkan kepatuhan ke regulator—semua tanpa biaya operasional tambahan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-10T02:49:26.715Z",
+      "summary": "[Cyber Resilience & Business Continuity] Merilis \"Cyber Resilience & Business Continuity Platform\" (Rp 0 (Free Tier) / $29.99 (Pro Plan))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-09T02:19:06.496Z",
       "summary": "[Business Calculator] Merilis \"AI-Powered Financial Forecast Calculator\" (Rp 0 (Free Tier) / $19.99 (Pro Forecast))",
