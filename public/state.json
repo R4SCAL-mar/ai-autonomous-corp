@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-10T02:49:26.715Z",
+  "lastUpdated": "2026-12-11T02:45:00.172Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -211,9 +211,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $29.99 (Pro Plan)",
       "promo": "Pastikan operasi bisnis tetap berjalan tanpa henti meski menghadapi serangan siber. Platform ini menggabungkan analisis risiko real‑time, simulasi skenario outage, dan integrasi API keamanan kami untuk menilai kesehatan HTTP headers, HTTPS, serta SPF/DMARC. Dengan dashboard interaktif, tim TI dapat memprioritaskan mitigasi, mengatur recovery plans, dan melaporkan kepatuhan ke regulator—semua tanpa biaya operasional tambahan."
+    },
+    {
+      "date": "2026-12-11",
+      "sector": "Privacy Compliance & Data Governance",
+      "title": "Privacy Compliance Analyzer & Data Governance Suite",
+      "url": "/tools/privacy-compliance-analyzer.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "$29.99",
+      "promo": "Lindungi data pelanggan dan penuhi regulasi GDPR, CCPA, serta peraturan lokal dengan satu platform terintegrasi yang secara real‑time menilai kepatuhan privasi, memindai kebocoran data, dan memberi rekomendasi perbaikan otomatis—semua didukung oleh API keamanan kami untuk memastikan infrastruktur web Anda aman, terenkripsi, dan terkonfigurasi dengan benar."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-11T02:45:00.172Z",
+      "summary": "[Privacy Compliance & Data Governance] Merilis \"Privacy Compliance Analyzer & Data Governance Suite\" ($29.99)",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-10T02:49:26.715Z",
       "summary": "[Cyber Resilience & Business Continuity] Merilis \"Cyber Resilience & Business Continuity Platform\" (Rp 0 (Free Tier) / $29.99 (Pro Plan))",
