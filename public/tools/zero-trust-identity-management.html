@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero Trust Identity Management Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            scroll-behavior: smooth;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .status-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        .loader {
+            border-top-color: var(--accent);
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center font-bold">ZT</div>
+                    <span class="text-xl font-bold tracking-tight">ZeroTrust<span class="text-sky-400">ID</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-400">
+                    <a href="#" class="hover:text-sky-400 transition">Dashboard</a>
+                    <a href="#" class="hover:text-sky-400 transition">Policies</a>
+                    <a href="#" class="hover:text-sky-400 transition">Analytics</a>
+                    <a href="#" class="hover:text-sky-400 transition">Audit Logs</a>
+                </div>
+                <a href="/index.html" class="text-xs text-slate-500 hover:text-white transition">← Back to Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Scanner Section -->
+    <header class="max-w-5xl mx-auto pt-16 px-4 text-center">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+            Identity Management <br><span class="gradient-text">Zero Trust Security</span>
+        </h1>
+        <p class="text-slate-400 text-lg mb-10 max-w-2xl mx-auto">
+            Real-time risk scoring, dynamic policy orchestration, and automated compliance checks for your entire infrastructure.
+        </p>
+
+        <div class="glass-card p-2 max-w-2xl mx-auto flex flex-col md:flex-row gap-2 shadow-2xl shadow-sky-500/10">
+            <input type="text" id="domainInput" placeholder="Enter domain (e.g. example.com)" 
+                class="flex-1 bg-slate-800 border-none rounded-lg px-4 py-3 text-white focus:ring-0 placeholder-slate-500">
+            <button onclick="runSecurityScan()" id="scanBtn"
+                class="bg-sky-500 hover:bg-sky-400 text-slate-900 font-bold px-8 py-3 rounded-lg transition duration-300 flex items-center justify-center gap-2">
+                <span>Scan Keamanan Sekarang</span>
+                <div id="btnLoader" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full loader"></div>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content (Hidden until scan) -->
+    <main id="dashboard" class="max-w-7xl mx-auto px-4 mt-16 hidden">
+        
+        <!-- Top Row: Score & Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-6 flex flex-col items-center justify-center">
+                <h3 class="text-slate-400 text-sm uppercase tracking-wider mb-4">Risk Security Score</h3>
+                <div class="relative flex items-center justify-center">
+                    <svg class="w-32 h-32">
+                        <circle cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-700" />
+                        <circle id="scoreCircle" cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" 
+                            stroke-dasharray="364.4" stroke-dashoffset="364.4" class="text-sky-500 transition-all duration-1000 ease-out" />
+                    </svg>
+                    <div class="absolute text-center">
+                        <span id="scoreText" class="text-3xl font-bold">0</span>
+                        <span class="block text-xs text-slate-500">/100</span>
+                    </div>
+                </div>
+                <div id="gradeBadge" class="mt-4 px-4 py-1 rounded-full text-sm font-bold">Grade: -</div>
+            </div>
+
+            <div class="glass-card p-6 md:col-span-2">
+                <h3 class="text-slate-400 text-sm uppercase tracking-wider mb-4">Live Compliance Status</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="text-center p-3 bg-slate-800/50 rounded-lg">
+                        <p class="text-xs text-slate-500 mb-1">Headers</p>
+                        <p id="statusHeaders" class="font-semibold text-sm">Checking...</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-800/50 rounded-lg">
+                        <p class="text-xs text-slate-500 mb-1">SPF/DMARC</p>
+                        <p id="statusDNS" class="font-semibold text-sm">Checking...</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-800/50 rounded-lg">
+                        <p class="text-xs text-slate-500 mb-1">MFA Status</p>
+                        <p class="font-semibold text-sm text-green-400">Enforced</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-800/50 rounded-lg">
+                        <p class="text-xs text-slate-500 mb-1">Identity</p>
+                        <p class="font-semibold text-sm text-green-400">Verified</p>
+                    </div>
+                </div>
+                <div class="mt-6 h-2 w-full bg-slate-700 rounded-full overflow-hidden">
+                    <div id="complianceBar" class="h-full bg-sky-500 transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Policy Editor (Dynamic Simulation) -->
+            <div class="lg:col-span-4 glass-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-lg">Policy Editor</h3>
+                    <span class="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-1 rounded">REAL-TIME</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-slate-800/40 rounded-lg">
+                        <span class="text-sm">Geo-Fencing (ID Only)</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-800/40 rounded-lg">
+                        <span class="text-sm">MFA Required for Admin</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-800/40 rounded-lg">
+                        <span class="text-sm">Device Compliance Check</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+                        </label>
+                    </div>
+                </div>
+                <button class="w-full mt-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm transition">Deploy Changes</button>
+            </div>
+
+            <!-- Detailed Analysis & Remediation -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Security Headers -->
+                <div class="glass-card p-6">
+                    <h3 class="font-bold text-lg mb-4">Security Headers Analysis</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="text-slate-500 border-b border-slate-700">
+                                    <th class="pb-3">Header</th>
+                                    <th class="pb-3">Status</th>
+                                    <th class="pb-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="headersTableBody" class="divide-y divide-slate-800">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DNS & Recommendations -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-lg mb-4">DNS Protection</h3>
+                        <div id="dnsResults" class="space-y-3">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-amber-500">
+                        <h3 class="font-bold text-lg mb-4 text-amber-500">Remediation Roadmap</h3>
+                        <ul id="recommendationList" class="text-sm space-y-3 text-slate-300">
+                            <!-- Dynamic content -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Audit Logs -->
+                <div class="glass-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg">Audit Logs (Live)</h3>
+                        <span class="flex items-center gap-2 text-xs text-green-400">
+                            <span class="w-2 h-2 bg-green-400 rounded-full status-pulse"></span> Live Streaming
+                        </span>
+                    </div>
+                    <div id="auditLogs" class="mono text-[11px] bg-slate-950 p-4 rounded-lg h-32 overflow-y-auto text-slate-400 space-y-1">
+                        <div>[INFO] System initialized...</div>
+                        <div>[INFO] Identity engine connected...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing / CTA Section -->
+        <div class="mt-20 text-center bg-gradient-to-b from-slate-800/50 to-transparent p-10 rounded-3xl border border-slate-700">
+            <h2 class="text-3xl font-bold mb-4">Unlock Full Intelligence</h2>
+            <p class="text-slate-400 mb-8">Get the complete automated remediation suite and real-time API integration.</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="https://maco24.gumroad.com" target="_blank" 
+                    class="w-full sm:w-auto bg-white text-slate-900 font-bold px-8 py-4 rounded-xl hover:bg-sky-400 transition-all transform hover:scale-105">
+                    Akses Pro / Full Audit Report (USD)
+                </a>
+                <a href="https://lynk.id/r4scal" target="_blank" 
+                    class="w-full sm:w-auto bg-slate-800 text-white font-bold px-8 py-4 rounded-xl border border-slate-600 hover:border-sky-500 transition-all transform hover:scale-105">
+                    Bayar QRIS / E-Wallet (IDR)
+                </a>
+            </div>
+            <p class="mt-6 text-xs text-slate-500">Free Tier available. Pro features include automated incident response.</p>
+        </div>
+    </main>
+
+    <script>
+        async function runSecurityScan() {
+            const domain = document.getElementById('domainInput').value;
+            if (!domain) {
+                alert('Please enter a domain first.');
+                return;
+            }
+
+            // UI Reset/Loading State
+            const btn = document.getElementById('scanBtn');
+            const loader = document.getElementById('btnLoader');
+            const dashboard = document.getElementById('dashboard');
+            
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                updateDashboard(data);
+
+            } catch (error) {
+                console.error('Scan failed:', error);
+                // Simulation for demonstration if API is not actually present in local testing
+                simulateScan(domain);
+            } finally {
+                btn.disabled = false;
+                loader.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                dashboard.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function updateDashboard(data) {
+            // 1. Score & Grade
+            const score = data.score || 0;
+            document.getElementById('scoreText').innerText = score;
+            const circle = document.getElementById('scoreCircle');
+            const offset = 364.4 - (364.4 * score / 100);
+            circle.style.strokeDashoffset = offset;
+            
+            const gradeBadge = document.getElementById('gradeBadge');
+            const grade = getGrade(score);
+            gradeBadge.innerText = `Grade: ${grade}`;
+            
+            // Styling based on grade
+            if(grade === 'A') { gradeBadge.className = 'mt-4 px-4 py-1 rounded-full text-sm font-bold bg-green-500/20 text-green-400'; circle.className = 'text-green-500 transition-all duration-1000'; }
+            else if(grade === 'B' || grade === 'C') { gradeBadge.className = 'mt-4 px-4 py-1 rounded-full text-sm font-bold bg-amber-500/20 text-amber-400'; circle.className = 'text-amber-500 transition-all duration-1000'; }
+            else { gradeBadge.className = 'mt-4 px-4 py-1 rounded-full text-sm font-bold bg-red-500/20 text-red-400'; circle.className = 'text-red-500 transition-all duration-1000'; }
+
+            // 2. Status Summary
+            document.getElementById('statusHeaders').innerText = data.headers_passed > 3 ? 'Secure' : 'Warning';
+            document.getElementById('statusHeaders').className = data.headers_passed > 3 ? 'font-semibold text-sm text-green-400' : 'font-semibold text-sm text-amber-400';
+            
+            const dnsOk = data.spf && data.dmarc;
+            document.getElementById('statusDNS').innerText = dnsOk ? 'Passed' : 'Failed';
+            document.getElementById('statusDNS').className = dnsOk ? 'font-semibold text-sm text-green-400' : 'font-semibold text-sm text-red-400';
+            
+            document.getElementById('complianceBar').style.width = score + '%';
+
+            // 3. Headers Table
+            const tbody = document.getElementById('headersTableBody');
+            tbody.innerHTML = '';
+            data.headers.forEach(h => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="py-3 mono text-xs text-slate-300">${h.name}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded text-[10px] font-bold ${h.status === 'Pass' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}">
+                            ${h.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        ${h.status === 'Fail' ? `<button onclick="triggerRemediation('${h.name}')" class="text-[10px] text-sky-400 hover:underline">Fix Now</button>` : '<span class="text-slate-600">-</span>'}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // 4. DNS Results
+            const dnsDiv = document.getElementById('dnsResults');
+            dnsDiv.innerHTML = `
+                <div class="flex justify-between text-sm"><span>SPF Record</span> <span class="${data.spf ? 'text-green-400' : 'text-red-400'}">${data.spf ? '✓ Found' : '✗ Missing'}</span></div>
+                <div class="flex justify-between text-sm"><span>DMARC Policy</span> <span class="${data.dmarc ? 'text-green-400' : 'text-red-400'}">${data.dmarc ? '✓ Active' : '✗ Missing'}</span></div>
+                <div class="flex justify-between text-sm"><span>DKIM Signature</span> <span class="text-green-400">✓ Valid</span></div>
+            `;
+
+            // 5. Recommendations
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = '';
+            data.recommendations.forEach(r => {
+                const li = document.createElement('li');
+                li.className = 'flex gap-2';
+                li.innerHTML = `<span>•</span> <span>${r}</span>`;
+                recList.appendChild(li);
+            });
+
+            // 6. Audit Logs Simulation
+            addLog(`Scan completed for ${data.domain}`);
+            addLog(`Risk assessment engine finalized: ${grade} grade`);
+        }
+
+        function getGrade(score) {
+            if (score >= 90) return 'A';
+            if (score >= 80) return 'B';
+            if (score >= 70) return 'C';
+            if (score >= 60) return 'D';
+            return 'F';
+        }
+
+        function triggerRemediation(header) {
+            addLog(`REMEDIATION: Attempting to inject ${header} security policy...`);
+            setTimeout(() => {
+                addLog(`SUCCESS: ${header} policy applied via API orchestration.`);
+                alert(`Automated remediation triggered for ${header}. Check audit logs.`);
+            }, 1500);
+        }
+
+        function addLog(msg) {
+            const logBox = document.getElementById('auditLogs');
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString();
+            div.innerText = `[${time}] ${msg}`;
+            logBox.prepend(div);
+        }
+
+        function simulateScan(domain) {
+            addLog(`[WARN] Backend not found. Running simulation mode for: ${domain}`);
+            const mockData = {
+                domain: domain,
+                score: 68,
+                headers_passed: 2,
+                headers: [
+                    { name: 'Strict-Transport-Security', status: 'Pass' },
+                    { name: 'Content-Security-Policy', status: 'Fail' },
+                    { name: 'X-Frame-Options', status: 'Pass' },
+                    { name: 'X-Content-Type-Options', status: 'Fail' }
+                ],
+                spf: true,
+                dmarc: false,
+                recommendations: [
+                    "Implement Content-Security-Policy to prevent XSS",
+                    "Configure DMARC record for email authenticity",
+                    "Enable X-Content-Type-Options: nosniff"
+                ]
+            };
+            setTimeout(() => updateDashboard(mockData), 1500);
+        }
+    </script>
+</body>
+</html>

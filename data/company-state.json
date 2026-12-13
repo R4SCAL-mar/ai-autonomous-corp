@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-12T02:48:23.805Z",
+  "lastUpdated": "2026-12-13T02:39:43.406Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -229,9 +229,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $9.99 (Pro Subscription)",
       "promo": "Discover, deploy, and manage a curated library of lightweight security micro‑SaaS plugins—each vetted, auto‑scored, and instantly integrated via our real‑time security API. With zero operational cost, teams can add instant protection for headers, HTTPS, and DNS, while our marketplace analytics surface the most effective solutions for their environment."
+    },
+    {
+      "date": "2026-12-13",
+      "sector": "Zero Trust Identity Management",
+      "title": "Zero Trust Identity Management Platform",
+      "url": "/tools/zero-trust-identity-management.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $49.99 (Pro)",
+      "promo": "Protect every access point with intelligent, policy‑driven identity verification that automatically adapts to threat intelligence, ensuring only authenticated users can reach critical assets. Seamlessly integrate our real‑time security API to validate HTTP headers, HTTPS, and DNS configurations, delivering zero‑trust confidence without operational overhead."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-13T02:39:43.406Z",
+      "summary": "[Zero Trust Identity Management] Merilis \"Zero Trust Identity Management Platform\" (Rp 0 (Free Tier) / $49.99 (Pro))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-12T02:48:23.805Z",
       "summary": "[Security Micro‑SaaS Marketplace] Merilis \"Security Micro‑SaaS Marketplace\" (Rp 0 (Free Tier) / $9.99 (Pro Subscription))",
