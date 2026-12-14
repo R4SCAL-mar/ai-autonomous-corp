@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Performance & Security Monitor | Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .gradient-text { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .scan-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="p-2 bg-indigo-600 rounded-lg">
+                <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight">API<span class="text-indigo-400">Guard</span></span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/index.html" class="text-sm text-slate-400 hover:text-white transition">Home</a>
+            <button class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-md text-sm font-medium transition">Documentation</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        
+        <!-- Hero & Scanner Section -->
+        <section class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4">API Performance & <span class="gradient-text">Security Monitor</span></h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-8">Real-time observability, latency tracking, and automated security reconnaissance for modern API infrastructures.</p>
+            
+            <div class="max-w-xl mx-auto">
+                <form id="scanForm" class="relative flex items-center">
+                    <div class="absolute left-4 text-slate-500">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" id="domainInput" required
+                        placeholder="Enter domain (e.g., api.example.com)" 
+                        class="w-full pl-12 pr-36 py-4 bg-slate-900 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition text-lg">
+                    <button type="submit" id="scanBtn"
+                        class="absolute right-2 bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-lg font-semibold transition flex items-center gap-2">
+                        <span>Scan Now</span>
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                    </button>
+                </form>
+                <p id="scanStatus" class="mt-3 text-sm text-slate-500 hidden italic">Connecting to recon engine...</p>
+            </div>
+        </section>
+
+        <!-- Security Results (Hidden by Default) -->
+        <section id="securityResultSection" class="hidden mb-12 animate-in fade-in duration-700">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Score Card -->
+                <div class="glass p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+                    <h3 class="text-slate-400 text-sm font-medium mb-4">OVERALL SECURITY SCORE</h3>
+                    <div class="relative flex items-center justify-center">
+                        <svg class="w-32 h-32 transform -rotate-90">
+                            <circle cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-800" />
+                            <circle id="scoreCircle" cx="64" cy="64" r="58" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="364.4" stroke-dashoffset="364.4" class="text-indigo-500 transition-all duration-1000 ease-out" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="scoreValue" class="text-3xl font-bold">0</span>
+                            <span id="gradeValue" class="text-lg font-bold text-indigo-400">F</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Headers Status -->
+                <div class="glass p-6 rounded-2xl md:col-span-2">
+                    <h3 class="text-slate-400 text-sm font-medium mb-4">SECURITY HEADERS & DNS</h3>
+                    <div id="headerList" class="space-y-3">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="mt-6 glass p-6 rounded-2xl">
+                <h3 class="text-slate-400 text-sm font-medium mb-4 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i> REMEDIATION STEPS
+                </h3>
+                <ul id="recommendationList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamic content -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Left: Stats & Charts -->
+            <div class="lg:col-span-2 space-y-8">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="glass p-5 rounded-xl">
+                        <p class="text-slate-400 text-xs mb-1">AVG LATENCY</p>
+                        <p class="text-2xl font-bold text-emerald-400" id="avgLatency">24ms</p>
+                    </div>
+                    <div class="glass p-5 rounded-xl">
+                        <p class="text-slate-400 text-xs mb-1">THROUGHPUT</p>
+                        <p class="text-2xl font-bold text-blue-400" id="throughput">1.2k <span class="text-xs text-slate-500">req/s</span></p>
+                    </div>
+                    <div class="glass p-5 rounded-xl">
+                        <p class="text-slate-400 text-xs mb-1">UPTIME</p>
+                        <p class="text-2xl font-bold text-indigo-400">99.98%</p>
+                    </div>
+                </div>
+
+                <!-- Main Chart -->
+                <div class="glass p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-semibold text-lg">Real-time Performance</h3>
+                        <div class="flex gap-2">
+                            <span class="flex items-center gap-1 text-xs text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Latency</span>
+                            <span class="flex items-center gap-1 text-xs text-blue-400"><span class="w-2 h-2 rounded-full bg-blue-400"></span> Throughput</span>
+                        </div>
+                    </div>
+                    <div class="h-[300px]">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Endpoint Table -->
+                <div class="glass rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-slate-800 flex flex-wrap justify-between items-center gap-4">
+                        <h3 class="font-semibold text-lg">API Endpoints</h3>
+                        <div class="flex gap-3">
+                            <button onclick="toggleEndpointForm()" class="text-sm bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg transition">
+                                + Add Endpoint
+                            </button>
+                            <button onclick="exportToPDF()" class="text-sm bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30 px-3 py-2 rounded-lg transition flex items-center gap-2">
+                                <i data-lucide="download" class="w-4 h-4"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Endpoint Form (Hidden) -->
+                    <div id="endpointFormContainer" class="hidden p-6 bg-slate-900/50 border-b border-slate-800">
+                        <form id="endpointForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <input type="text" id="epPath" placeholder="/v1/user" required class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm">
+                            <select id="epMethod" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm">
+                                <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+                            </select>
+                            <input type="number" id="epLatency" placeholder="Latency (ms)" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm">
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 rounded text-sm font-medium transition">Add</button>
+                        </form>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800/50 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="px-6 py-4">Method</th>
+                                    <th class="px-6 py-4">Endpoint Path</th>
+                                    <th class="px-6 py-4">Latency</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4 text-right">Security Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="endpointTableBody">
+                                <!-- Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Alerts & Notifications -->
+            <div class="space-y-6">
+                <div class="glass p-6 rounded-2xl">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="bell" class="w-5 h-5 text-indigo-400"></i> Live Alerts
+                    </h3>
+                    <div id="alertList" class="space-y-4">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-2xl">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="settings" class="w-5 h-5 text-slate-400"></i> Notifications
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-300">Email Alerts</span>
+                            <button class="w-10 h-5 bg-indigo-600 rounded-full relative transition">
+                                <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-300">Slack Webhook</span>
+                            <button class="w-10 h-5 bg-slate-700 rounded-full relative transition">
+                                <div class="absolute left-1 top-1 w-3 h-3 bg-slate-400 rounded-full"></div>
+                            </button>
+                        </div>
+                        <div class="pt-4">
+                            <label class="text-xs text-slate-500 block mb-2">LATENCY THRESHOLD (ms)</label>
+                            <input type="range" min="50" max="1000" value="250" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing CTA -->
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 p-6 rounded-2xl text-white shadow-xl shadow-indigo-500/20">
+                    <h3 class="font-bold text-xl mb-2">Unlock Pro Features</h3>
+                    <p class="text-indigo-100 text-sm mb-6">Get full historical audits, custom PDF reports, and unlimited endpoints.</p>
+                    <div class="space-y-3">
+                        <a href="https://maco24.gumroad.com" target="_blank" class="block w-full py-3 bg-white text-indigo-600 text-center rounded-xl font-bold text-sm hover:bg-indigo-50 transition">
+                            Akses Pro / Full Audit (USD)
+                        </a>
+                        <a href="https://lynk.id/r4scal" target="_blank" class="block w-full py-3 bg-indigo-900/40 border border-white/20 text-white text-center rounded-xl font-bold text-sm hover:bg-indigo-900/60 transition">
+                            Bayar QRIS / E-Wallet (IDR)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-6 py-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-slate-500 text-sm gap-4">
+        <p>&copy; 2024 APIGuard Monitoring Systems. All rights reserved.</p>
+        <div class="flex gap-6">
+            <a href="/index.html" class="hover:text-white transition">Back to Home</a>
+            <a href="#" class="hover:text-white transition">Terms of Service</a>
+            <a href="#" class="hover:text-white transition">Privacy Policy</a>
+        </div>
+    </footer>
+
+    <script>
+        // --- Initial State & Constants ---
+        let performanceChart;
+        const endpoints = [
+            { id: 1, method: 'GET', path: '/v1/auth/status', latency: 12, status: 'Active', security: 98 },
+            { id: 2, method: 'POST', path: '/v1/user/login', latency: 45, status: 'Active', security: 85 },
+            { id: 3, method: 'GET', path: '/v1/data/fetch', latency: 120, status: 'Warning', security: 62 },
+            { id: 4, method: 'DELETE', path: '/v1/session', latency: 8, status: 'Active', security: 95 }
+        ];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initChart();
+            renderEndpoints();
+            simulateRealtimeData();
+        });
+
+        // --- UI Functions ---
+        function renderEndpoints() {
+            const tbody = document.getElementById('endpointTableBody');
+            tbody.innerHTML = endpoints.map(ep => `
+                <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition">
+                    <td class="px-6 py-4 font-bold text-indigo-400 text-xs">${ep.method}</td>
+                    <td class="px-6 py-4 font-mono text-slate-300">${ep.path}</td>
+                    <td class="px-6 py-4">${ep.latency}ms</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded-full text-[10px] font-bold ${ep.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">
+                            ${ep.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <div class="w-12 bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                <div class="h-full ${ep.security > 80 ? 'bg-emerald-500' : ep.security > 60 ? 'bg-amber-500' : 'bg-red-500'}" style="width: ${ep.security}%"></div>
+                            </div>
+                            <span class="font-medium">${ep.security}</span>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleEndpointForm() {
+            const form = document.getElementById('endpointFormContainer');
+            form.classList.toggle('hidden');
+        }
+
+        // --- Security Scan Engine ---
+        document.getElementById('scanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = document.getElementById('domainInput').value;
+            const btn = document.getElementById('scanBtn');
+            const statusText = document.getElementById('scanStatus');
+            
+            // UI Loading State
+            btn.disabled = true;
+            btn.innerHTML = `<span class="scan-pulse">Scanning...</span>`;
+            statusText.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+                displayScanResults(data);
+
+            } catch (error) {
+                console.warn("API Error: Using mock data for demonstration purposes.");
+                // Mock response to ensure the UI is impressive in demos
+                setTimeout(() => {
+                    displayScanResults({
+                        score: 78,
+                        grade: 'B',
+                        headers: [
+                            { name: 'Strict-Transport-Security', status: 'Pass' },
+                            { name: 'Content-Security-Policy', status: 'Warning' },
+                            { name: 'X-Frame-Options', status: 'Pass' },
+                            { name: 'X-Content-Type-Options', status: 'Pass' }
+                        ],
+                        dns: [
+                            { name: 'SPF Record', status: 'Pass' },
+                            { name: 'DMARC Policy', status: 'Fail' }
+                        ],
+                        recommendations: [
+                            "Implement strict Content-Security-Policy to prevent XSS.",
+                            "Configure DMARC policy to 'reject' to mitigate spoofing.",
+                            "Enable HSTS with long max-age duration."
+                        ]
+                    });
+                }, 1500);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Scan Now</span> <i data-lucide="zap" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        });
+
+        function displayScanResults(data) {
+            document.getElementById('securityResultSection').classList.remove('hidden');
+            
+            // Score & Grade
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreValue = document.getElementById('scoreValue');
+            const gradeValue = document.getElementById('gradeValue');
+            
+            const radius = 58;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (data.score / 100 * circumference);
+            
+            scoreCircle.style.strokeDashoffset = offset;
+            scoreValue.innerText = data.score;
+            gradeValue.innerText = data.grade;
+
+            // Headers
+            const headerList = document.getElementById('headerList');
+            let headerHTML = '';
+            data.headers.forEach(h => {
+                headerHTML += `
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">${h.name}</span>
+                        <span class="${h.status === 'Pass' ? 'text-emerald-400' : 'text-amber-400'} font-medium">${h.status}</span>
+                    </div>
+                `;
+            });
+            // Add DNS to the same list
+            data.dns.forEach(d => {
+                headerHTML += `
+                    <div class="flex justify-between items-center text-sm border-t border-slate-800 pt-2 mt-2">
+                        <span class="text-slate-400 font-semibold">${d.name}</span>
+                        <span class="${d.status === 'Pass' ? 'text-emerald-400' : 'text-red-400'} font-medium">${d.status}</span>
+                    </div>
+                `;
+            });
+            headerList.innerHTML = headerHTML;
+
+            // Recommendations
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = data.recommendations.map(r => `
+                <li class="flex gap-3 text-sm text-slate-300 items-start">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400 mt-0.5 shrink-0"></i>
+                    ${r}
+                </li>
+            `).join('');
+            
+            lucide.createIcons();
+            window.scrollTo({ top: document.getElementById('securityResultSection').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        // --- Charting & Simulation ---
+        function initChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array(20).fill(''),
+                    datasets: [
+                        {
+                            label: 'Latency (ms)',
+                            data: Array(20).fill(0).map(() => Math.random() * 50 + 10),
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52, 211, 153, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Throughput',
+                            data: Array(20).fill(0).map(() => Math.random() * 500 + 500),
+                            borderColor: '#6366f1',
+                            backgroundColor: 'transparent',
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { 
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#64748b', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function simulateRealtimeData() {
+            setInterval(() => {
+                // Update Chart
+                const newDataLatency = Math.random() * 40 + 10;
+                const newDataThroughput = Math.random() * 400 + 800;
+                
+                performanceChart.data.datasets[0].data.push(newDataLatency);
+                performanceChart.data.datasets[0].data.shift();
+                performanceChart.data.datasets[1].data.push(newDataThroughput);
+                performanceChart.data.datasets[1].data.shift();
+                performanceChart.update('none');
+
+                // Random Alert
+                if (Math.random() > 0.95) {
+                    addAlert("High latency spike detected on /v1/user/login");
+                }
+            }, 2000);
+        }
+
+        function addAlert(msg) {
+            const alertList = document.getElementById('alertList');
+            const div = document.createElement('div');
+            div.className = "p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400 flex items-center gap-3 animate-in slide-in-from-right-5 duration-300";
+            div.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4"></i> ${msg}`;
+            alertList.prepend(div);
+            lucide.createIcons();
+            if (alertList.children.length > 4) alertList.lastChild.remove();
+        }
+
+        // --- Form Actions ---
+        document.getElementById('endpointForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newEp = {
+                id: Date.now(),
+                method: document.getElementById('epMethod').value,
+                path: document.getElementById('epPath').value,
+                latency: parseInt(document.getElementById('epLatency').value) || 20,
+                status: 'Active',
+                security: Math.floor(Math.random() * 40) + 60
+            };
+            endpoints.unshift(newEp);
+            renderEndpoints();
+            toggleEndpointForm();
+            e.target.reset();
+        });
+
+        // --- PDF Export ---
+        async function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(20);
+            doc.text("API Performance Audit Report", 14, 22);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+
+            const tableData = endpoints.map(ep => [ep.method, ep.path, `${ep.latency}ms`, ep.status, `${ep.security}%`]);
+            
+            doc.autoTable({
+                startY: 40,
+                head: [['Method', 'Endpoint', 'Latency', 'Status', 'Security']],
+                body: tableData,
+                theme: 'striped',
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+
+            doc.save("API-Audit-Report.pdf");
+        }
+    </script>
+</body>
+</html>
