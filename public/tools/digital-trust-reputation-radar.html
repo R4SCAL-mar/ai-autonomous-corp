@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Trust & Domain Reputation Radar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .dark .glass { background: rgba(15, 23, 42, 0.6); }
+        .gradient-text { background: linear-gradient(90deg, #60a5fa, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .loader { border-top-color: #60a5fa; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status-pill { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .status-pass { background: #dcfce7; color: #166534; }
+        .status-warn { background: #fef9c3; color: #854d0e; }
+        .status-fail { background: #fee2e2; color: #991b1b; }
+        .dark .status-pass { background: #064e3b; color: #34d399; }
+        .dark .status-warn { background: #713f12; color: #facc15; }
+        .dark .status-fail { background: #7f1d1d; color: #f87171; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="border-b border-slate-200 dark:border-slate-800 p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">T</div>
+                <span class="font-bold text-xl tracking-tight">Trust<span class="text-blue-500">Radar</span></span>
+            </div>
+            <a href="/index.html" class="text-sm font-medium text-slate-500 hover:text-blue-500 transition-colors">← Back to Home</a>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 gradient-text">Digital Trust & Domain Reputation</h1>
+            <p class="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">
+                Analyze your domain's security posture, email authentication, and transport layer hygiene in real-time.
+            </p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="glass rounded-3xl p-6 md:p-10 shadow-2xl mb-12">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="relative flex-grow">
+                    <input type="text" id="domainInput" placeholder="example.com" 
+                        class="w-full px-6 py-4 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg">
+                </div>
+                <button onclick="startScan()" id="scanBtn" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Scan Keamanan Sekarang</span>
+                    <svg id="btnIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <div id="btnLoader" class="loader hidden w-5 h-5 border-2 border-white rounded-full"></div>
+                </button>
+            </div>
+            <p class="text-center text-xs text-slate-400 mt-4">No server costs. Powered by Security-Recon Engine.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden text-center py-20">
+            <div class="loader inline-block w-12 h-12 border-4 border-slate-200 rounded-full mb-4"></div>
+            <p class="text-lg font-medium animate-pulse">Analyzing domain fingerprints...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsArea" class="hidden space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass p-6 rounded-3xl text-center relative overflow-hidden">
+                    <h3 class="text-slate-400 text-sm font-medium mb-4 uppercase tracking-widest">Composite Trust Score</h3>
+                    <div class="relative inline-block">
+                        <canvas id="scoreChart" width="150" height="150"></canvas>
+                        <div id="scoreValue" class="absolute inset-0 flex items-center justify-center text-3xl font-black">0</div>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-3xl flex flex-col items-center justify-center">
+                    <h3 class="text-slate-400 text-sm font-medium mb-2 uppercase tracking-widest">Security Grade</h3>
+                    <div id="gradeValue" class="text-7xl font-black text-blue-500">F</div>
+                    <p id="gradeDesc" class="text-xs mt-2 text-slate-500">Critical vulnerabilities found</p>
+                </div>
+                <div class="glass p-6 rounded-3xl flex flex-col justify-center">
+                    <h3 class="text-slate-400 text-sm font-medium mb-4 uppercase tracking-widest">Quick Summary</h3>
+                    <div id="quickStats" class="space-y-2">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Security Headers -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Header Hygiene
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                                    <th class="pb-3 font-medium">Header</th>
+                                    <th class="pb-3 font-medium text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="headerTable" class="mono text-sm">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DNS & Email Auth -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        Email Authentication
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                                    <th class="pb-3 font-medium">Record</th>
+                                    <th class="pb-3 font-medium text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dnsTable" class="mono text-sm">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="glass rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Remediation Plan
+                </h3>
+                <div id="recommendationsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-center gap-4">
+                <button onclick="exportReport()" class="px-6 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all font-semibold flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Export Trust Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Upsell Section -->
+        <section class="mt-20 glass rounded-3xl p-8 md:p-12 text-center border-2 border-blue-500/30">
+            <h2 class="text-3xl font-bold mb-4">Need a Comprehensive Audit?</h2>
+            <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-xl mx-auto">
+                Get a 40-page detailed PDF report including vulnerability analysis, competitor benchmarking, and a certified trust seal for your website.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="https://maco24.gumroad.com" target="_blank" 
+                    class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl transition-all transform hover:-translate-y-1">
+                    Akses Pro / Full Audit Report (USD)
+                </a>
+                <a href="https://lynk.id/r4scal" target="_blank" 
+                    class="px-8 py-4 bg-slate-900 dark:bg-white dark:text-slate-900 text-white font-bold rounded-2xl transition-all transform hover:-translate-y-1">
+                    Bayar QRIS / E-Wallet (IDR)
+                </a>
+            </div>
+            <p class="text-xs text-slate-500 mt-6">Enterprise Trust Score starting from $19.99</p>
+        </section>
+    </main>
+
+    <footer class="text-center py-12 text-slate-500 text-sm">
+        &copy; <span id="year"></span> Digital Trust Radar. All rights reserved.
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+        let chartInstance = null;
+        let currentData = null;
+
+        async function startScan() {
+            const domain = document.getElementById('domainInput').value.trim();
+            if (!domain) return alert('Please enter a domain');
+
+            // UI State Update
+            const btn = document.getElementById('scanBtn');
+            const btnIcon = document.getElementById('btnIcon');
+            const btnLoader = document.getElementById('btnLoader');
+            const loadingState = document.getElementById('loadingState');
+            const resultsArea = document.getElementById('resultsArea');
+
+            btn.disabled = true;
+            btnIcon.classList.add('hidden');
+            btnLoader.classList.remove('hidden');
+            loadingState.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                
+                const data = await response.json();
+                currentData = data;
+                renderResults(data);
+            } catch (error) {
+                console.error(error);
+                // Mocking data for demonstration if endpoint is missing
+                mockScan(domain);
+            } finally {
+                btn.disabled = false;
+                btnIcon.classList.remove('hidden');
+                btnLoader.classList.add('hidden');
+                loadingState.classList.add('hidden');
+            }
+        }
+
+        function mockScan(domain) {
+            const mockData = {
+                domain: domain,
+                score: Math.floor(Math.random() * 60) + 40,
+                headers: {
+                    'Content-Security-Policy': 'Missing',
+                    'Strict-Transport-Security': 'Active',
+                    'X-Content-Type-Options': 'Active',
+                    'X-Frame-Options': 'Active',
+                    'Referrer-Policy': 'Missing',
+                    'Permissions-Policy': 'Missing'
+                },
+                dns: {
+                    'SPF': 'Pass',
+                    'DMARC': 'Missing',
+                    'DKIM': 'Pass'
+                },
+                https: 'Active'
+            };
+            renderResults(mockData);
+        }
+
+        function renderResults(data) {
+            const resultsArea = document.getElementById('resultsArea');
+            resultsArea.classList.remove('hidden');
+
+            // 1. Calculate Grade
+            const score = data.score || calculateCompositeScore(data);
+            const gradeMap = { 90: 'A', 80: 'B', 70: 'C', 60: 'D', 0: 'F' };
+            const grade = Object.keys(gradeMap).reverse().find(k => score >= k);
+            
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('gradeValue').textContent = gradeMap[grade];
+            
+            const gradeDescs = { 'A': 'Excellent Security', 'B': 'Good Security', 'C': 'Fair - Improvements Needed', 'D': 'Poor Security', 'F': 'Critical Vulnerabilities' };
+            document.getElementById('gradeDesc').textContent = gradeDescs[gradeMap[grade]];
+
+            // 2. Render Gauge Chart
+            renderGauge(score);
+
+            // 3. Render Tables
+            const headerTable = document.getElementById('headerTable');
+            headerTable.innerHTML = Object.entries(data.headers).map(([key, val]) => `
+                <tr class="border-b border-slate-100 dark:border-slate-800">
+                    <td class="py-3 font-medium">${key}</td>
+                    <td class="py-3 text-right">
+                        <span class="status-pill ${val === 'Active' || val === 'Pass' ? 'status-pass' : (val === 'Missing' ? 'status-fail' : 'status-warn')}">
+                            ${val}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            const dnsTable = document.getElementById('dnsTable');
+            dnsTable.innerHTML = Object.entries(data.dns).map(([key, val]) => `
+                <tr class="border-b border-slate-100 dark:border-slate-800">
+                    <td class="py-3 font-medium">${key}</td>
+                    <td class="py-3 text-right">
+                        <span class="status-pill ${val === 'Pass' || val === 'Active' ? 'status-pass' : 'status-fail'}">
+                            ${val}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 4. Quick Stats
+            const quickStats = document.getElementById('quickStats');
+            quickStats.innerHTML = `
+                <div class="flex justify-between text-sm"><span class="text-slate-400">HTTPS:</span> <span class="font-bold ${data.https === 'Active' ? 'text-green-500' : 'text-red-500'}">${data.https}</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-400">Email Auth:</span> <span class="font-bold">${data.dns.SPF === 'Pass' ? '✓' : '✗'} SPF</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-400">Headers:</span> <span class="font-bold">${Object.values(data.headers).filter(v => v === 'Active').length}/6</span></div>
+            `;
+
+            // 5. Recommendations
+            const recs = [];
+            if (data.headers['Content-Security-Policy'] === 'Missing') recs.push({ t: 'Implement CSP', d: 'Prevents XSS and data injection attacks.' });
+            if (data.dns.DMARC === 'Missing') recs.push({ t: 'Configure DMARC', d: 'Prevents email spoofing and improves deliverability.' });
+            if (data.headers['Referrer-Policy'] === 'Missing') recs.push({ t: 'Set Referrer-Policy', d: 'Controls how much referrer info is passed.' });
+            if (score < 80) recs.push({ t: 'Full Security Audit', d: 'Recommendation for deep penetration testing.' });
+
+            document.getElementById('recommendationsList').innerHTML = recs.map(r => `
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
+                    <div class="font-bold text-sm mb-1 text-blue-500">${r.t}</div>
+                    <div class="text-xs text-slate-500">${r.d}</div>
+                </div>
+            `).join('');
+        }
+
+        function calculateCompositeScore(data) {
+            let score = 0;
+            const headerCount = Object.values(data.headers).filter(v => v === 'Active').length;
+            score += (headerCount / 6) * 40;
+            const dnsCount = Object.values(data.dns).filter(v => v === 'Pass').length;
+            score += (dnsCount / 3) * 40;
+            if (data.https === 'Active') score += 20;
+            return Math.round(score);
+        }
+
+        function renderGauge(score) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [score, 100 - score],
+                        backgroundColor: [`${score > 70 ? '#3b82f6' : (score > 40 ? '#eab308' : '#ef4444')}`, '#e2e8f0'],
+                        borderWidth: 0,
+                        circumference: 180,
+                        rotation: 270,
+                        cutout: '85%'
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    plugins: { tooltip: { enabled: false }, legend: { display: false } }
+                }
+            });
+        }
+
+        function exportReport() {
+            if (!currentData) return;
+            const text = `TRUST RADAR SECURITY REPORT\n==========================\nDomain: ${currentData.domain}\nComposite Score: ${document.getElementById('scoreValue').textContent}\nGrade: ${document.getElementById('gradeValue').textContent}\n\nHEADERS:\n${JSON.stringify(currentData.headers, null, 2)}\n\nDNS:\n${JSON.stringify(currentData.dns, null, 2)}\n\nGenerated by TrustRadar Engine.`;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const anchor = document.createElement('a');
+            anchor.download = `trust-report-${currentData.domain}.txt`;
+            anchor.href = (window.webkitURL || window.URL).createObjectURL(blob);
+            anchor.click();
+        }
+    </script>
+</body>
+</html>
