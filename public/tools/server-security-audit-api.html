@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Audit Sekretariat Keamanan Server</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .scan-loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #38bdf8;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .status-card {
+            transition: transform 0.2s ease;
+        }
+        .status-card:hover {
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="pt-12 pb-8 px-4 text-center">
+        <div class="inline-block px-4 py-1.5 mb-4 text-xs font-semibold tracking-widest text-sky-400 uppercase bg-sky-400/10 rounded-full">
+            Server Security Audit Tool
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">
+            API Audit <span class="gradient-text">Sekretariat Keamanan</span>
+        </h1>
+        <p class="text-slate-400 max-w-2xl mx-auto text-lg">
+            Audit mendalam infrastruktur server, konfigurasi header keamanan, dan integritas DNS secara real-time.
+        </p>
+    </header>
+
+    <!-- Input Section -->
+    <main class="flex-grow px-4 w-full max-w-4xl mx-auto">
+        <div class="glass rounded-3xl p-6 md:p-10 mb-12 shadow-2xl">
+            <form id="scanForm" class="flex flex-col md:flex-row gap-4">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fas fa-globe text-slate-500"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="domainInput" 
+                        placeholder="Masukkan domain (contoh: example.com)" 
+                        class="w-full bg-slate-900/50 border border-slate-700 text-white text-lg rounded-2xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none transition-all"
+                        required
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    id="scanBtn"
+                    class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-4 px-8 rounded-2xl transition-all flex items-center justify-center gap-2"
+                >
+                    <span>Scan Keamanan Sekarang</span>
+                    <i class="fas fa-shield-halved"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden flex flex-col items-center py-20">
+            <div class="scan-loader mb-6"></div>
+            <p class="text-sky-400 font-medium animate-pulse">Menganalisis enkripsi dan header keamanan...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden bg-rose-500/10 border border-rose-500/50 rounded-2xl p-6 mb-12 text-center">
+            <i class="fas fa-exclamation-triangle text-rose-500 text-2xl mb-3"></i>
+            <p id="errorMessage" class="text-rose-200 font-medium"></p>
+        </div>
+
+        <!-- Results Dashboard -->
+        <div id="resultsDashboard" class="hidden space-y-8 mb-20">
+            <!-- Summary Card -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass rounded-3xl p-8 text-center md:col-span-1 flex flex-col justify-center items-center">
+                    <h3 class="text-slate-400 text-sm font-semibold uppercase mb-2">Security Score</h3>
+                    <div id="scoreCircle" class="text-6xl font-black text-sky-400">0</div>
+                    <div id="gradeBadge" class="mt-2 px-4 py-1 bg-sky-500/20 text-sky-400 rounded-full text-sm font-bold">GRADE A</div>
+                </div>
+                <div class="md:col-span-2 glass rounded-3xl p-8">
+                    <h3 class="text-slate-400 text-sm font-semibold uppercase mb-4">Analisis Ringkas</h3>
+                    <div id="summaryText" class="text-slate-200 text-lg">
+                        Audit selesai. Ditemukan beberapa celah kritis pada konfigurasi server Anda.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Headers & DNS Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Security Headers -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-list-check text-sky-400"></i> Security Headers
+                    </h3>
+                    <div id="headersList" class="space-y-3">
+                        <!-- Dynamic Content -->
+                    </div>
+                </div>
+
+                <!-- DNS Status -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-server text-sky-400"></i> DNS Security
+                    </h3>
+                    <div id="dnsList" class="space-y-3">
+                        <!-- Dynamic Content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="glass rounded-3xl p-8">
+                <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                    <i class="fas fa-lightbulb text-amber-400"></i> Rekomendasi Perbaikan
+                </h3>
+                <ul id="recommendationList" class="space-y-4">
+                    <!-- Dynamic Content -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Pricing/CTA Section -->
+        <section id="pricingSection" class="hidden mb-20">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Dapatkan Laporan Lengkap</h2>
+                <p class="text-slate-400">Analisis mendalam 50+ parameter keamanan untuk tim profesional.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <a href="https://maco24.gumroad.com" class="group relative overflow-hidden bg-white text-slate-950 p-8 rounded-3xl text-center transition-all hover:scale-[1.02]">
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-bold mb-1">Akses Pro / Full Audit Report</h3>
+                        <p class="text-slate-600 mb-4 text-sm">Format PDF & Detailed Technical Guide</p>
+                        <div class="text-3xl font-black mb-6">$12 USD</div>
+                        <span class="inline-block bg-slate-900 text-white px-6 py-2 rounded-xl font-bold group-hover:bg-sky-500 transition-colors">Beli Sekarang</span>
+                    </div>
+                    <i class="fas fa-gem absolute -bottom-4 -right-4 text-8xl text-slate-200 opacity-50 group-hover:text-sky-100 transition-colors"></i>
+                </a>
+
+                <a href="https://lynk.id/r4scal" class="group relative overflow-hidden bg-sky-500 text-slate-950 p-8 rounded-3xl text-center transition-all hover:scale-[1.02]">
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-bold mb-1">Bayar QRIS / E-Wallet</h3>
+                        <p class="text-sky-900/70 mb-4 text-sm">Pembayaran Lokal Instan</p>
+                        <div class="text-3xl font-black mb-6">Rp 150.000</div>
+                        <span class="inline-block bg-slate-950 text-white px-6 py-2 rounded-xl font-bold group-hover:bg-white group-hover:text-slate-950 transition-colors">Bayar via ID</span>
+                    </div>
+                    <i class="fas fa-wallet absolute -bottom-4 -right-4 text-8xl text-sky-400 opacity-50 group-hover:text-sky-300 transition-colors"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-slate-800/50 text-center text-slate-500 text-sm">
+        <p class="mb-4">© 2024 Sekretariat Keamanan Server. All rights reserved.</p>
+        <a href="/index.html" class="hover:text-sky-400 transition-colors flex items-center justify-center gap-2 mx-auto w-fit">
+            <i class="fas fa-arrow-left text-xs"></i> Kembali ke Beranda
+        </a>
+    </footer>
+
+    <script>
+        const scanForm = document.getElementById('scanForm');
+        const domainInput = document.getElementById('domainInput');
+        const scanBtn = document.getElementById('scanBtn');
+        const loadingState = document.getElementById('loadingState');
+        const resultsDashboard = document.getElementById('resultsDashboard');
+        const errorState = document.getElementById('errorState');
+        const errorMessage = document.getElementById('errorMessage');
+        const pricingSection = document.getElementById('pricingSection');
+
+        scanForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = domainInput.value.trim();
+            if (!domain) return;
+
+            // Reset UI
+            errorState.classList.add('hidden');
+            resultsDashboard.classList.add('hidden');
+            pricingSection.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            scanBtn.disabled = true;
+            scanBtn.classList.add('opacity-50');
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                renderResults(data);
+
+            } catch (err) {
+                console.error(err);
+                errorMessage.textContent = "Gagal melakukan scan. Pastikan endpoint API tersedia atau domain valid.";
+                errorState.classList.remove('hidden');
+            } finally {
+                loadingState.classList.add('hidden');
+                scanBtn.disabled = false;
+                scanBtn.classList.remove('opacity-50');
+            }
+        });
+
+        function renderResults(data) {
+            // data expected structure: 
+            // { score: 85, grade: 'B', headers: { 'Header-Name': '✅ Secure' }, dns: { 'SPF': '✅' }, recommendations: [] }
+
+            // Update Summary
+            document.getElementById('scoreCircle').textContent = data.score;
+            document.getElementById('gradeBadge').textContent = `GRADE ${data.grade}`;
+            
+            // Colorize Score
+            const scoreEl = document.getElementById('scoreCircle');
+            if(data.score >= 80) scoreEl.className = 'text-6xl font-black text-emerald-400';
+            else if(data.score >= 50) scoreEl.className = 'text-6xl font-black text-amber-400';
+            else scoreEl.className = 'text-6xl font-black text-rose-500';
+
+            // Render Headers
+            const headersList = document.getElementById('headersList');
+            headersList.innerHTML = '';
+            for (const [key, val] of Object.entries(data.headers)) {
+                const isSecure = val.includes('✅');
+                headersList.innerHTML += `
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                        <span class="text-sm font-medium text-slate-300">${key}</span>
+                        <span class="${isSecure ? 'text-emerald-400' : 'text-rose-400'} text-xs font-bold">${val}</span>
+                    </div>
+                `;
+            }
+
+            // Render DNS
+            const dnsList = document.getElementById('dnsList');
+            dnsList.innerHTML = '';
+            for (const [key, val] of Object.entries(data.dns)) {
+                const isSecure = val.includes('✅');
+                dnsList.innerHTML += `
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                        <span class="text-sm font-medium text-slate-300">${key}</span>
+                        <span class="${isSecure ? 'text-emerald-400' : 'text-amber-400'} text-xs font-bold">${val}</span>
+                    </div>
+                `;
+            }
+
+            // Render Recommendations
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = '';
+            data.recommendations.forEach(rec => {
+                recList.innerHTML += `
+                    <li class="flex gap-3 items-start">
+                        <i class="fas fa-circle-check text-sky-400 mt-1"></i>
+                        <span class="text-slate-300 text-sm md:text-base">${rec}</span>
+                    </li>
+                `;
+            });
+
+            // Show everything
+            resultsDashboard.classList.remove('hidden');
+            pricingSection.classList.remove('hidden');
+            
+            // Scroll to results
+            resultsDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
