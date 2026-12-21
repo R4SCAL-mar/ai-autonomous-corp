@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-19T01:46:37.294Z",
+  "lastUpdated": "2026-12-21T06:56:53.408Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -292,9 +292,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "$12 atau Rp 150.000",
       "promo": "Dukungan sekretariat keamanan server kami membantu untuk efektif dan bebas biaya"
+    },
+    {
+      "date": "2026-12-21",
+      "sector": "IoT Device Security Management",
+      "title": "IoT Secure Hub",
+      "url": "/tools/iot-device-security-management.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $29.99 (Pro)",
+      "promo": "Secure every connected device in your ecosystem with our all‑in‑one IoT Secure Hub—real‑time monitoring, automated patching, and instant threat intelligence powered by our zero‑cost security API. Protect your smart home, factory, or fleet without hidden operational fees, and scale effortlessly from a handful of devices to thousands."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-21T06:56:53.408Z",
+      "summary": "[IoT Device Security Management] Merilis \"IoT Secure Hub\" (Rp 0 (Free Tier) / $29.99 (Pro))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-19T01:46:37.294Z",
       "summary": "[Server Security Audit] Merilis \"API Audit sekretariat keamanan server\" ($12 atau Rp 150.000)",
