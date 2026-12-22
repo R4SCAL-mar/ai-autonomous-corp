@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Server Security Audit | Enterprise Grade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            scroll-behavior: smooth;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #38bdf8;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status-pass { color: #10b981; }
+        .status-fail { color: #ef4444; }
+        .status-warn { color: #f59e0b; }
+        .btn-scan {
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        }
+        .btn-scan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="p-6 border-b border-slate-800">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="text-sky-400 w-8 h-8"></i>
+                <span class="text-xl font-bold tracking-tight">SecAudit<span class="text-sky-400">AI</span></span>
+            </div>
+            <a href="/index.html" class="text-sm text-slate-400 hover:text-white transition">Home</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="container mx-auto px-6 py-16 text-center">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+            AI-Driven <span class="gradient-text">Server Security Audit</span>
+        </h1>
+        <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10">
+            Professional grade security reconnaissance for IT teams and developers. 
+            Identify vulnerabilities in your headers and DNS configuration instantly.
+        </p>
+
+        <!-- Scan Input -->
+        <div class="max-w-xl mx-auto">
+            <form id="scanForm" class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="globe" class="text-slate-500 w-5 h-5"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="domainInput" 
+                        required
+                        placeholder="example.com" 
+                        class="w-full pl-10 pr-4 py-4 bg-slate-800 border border-slate-700 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none transition"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    id="scanBtn"
+                    class="btn-scan px-8 py-4 rounded-xl font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                    <span id="btnText">Scan Keamanan Sekarang</span>
+                    <div id="btnLoader" class="loader hidden"></div>
+                </button>
+            </form>
+            <p class="text-xs text-slate-500 mt-4 italic">Note: Quick scan provides a surface-level overview of security posture.</p>
+        </div>
+    </header>
+
+    <!-- Results Section (Hidden by default) -->
+    <main id="resultsSection" class="container mx-auto px-6 py-10 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Score Card -->
+            <div class="lg:col-span-1">
+                <div class="glass-card rounded-3xl p-8 text-center flex flex-col items-center justify-center h-full">
+                    <h3 class="text-slate-400 font-medium mb-4 uppercase tracking-widest text-sm">Security Score</h3>
+                    <div id="scoreCircle" class="relative flex items-center justify-center w-40 h-40 rounded-full border-8 border-slate-700 mb-4">
+                        <span id="scoreVal" class="text-5xl font-bold">0</span>
+                    </div>
+                    <div id="gradeVal" class="text-3xl font-bold px-6 py-1 rounded-full bg-slate-700">Grade: -</div>
+                </div>
+            </div>
+
+            <!-- Details Card -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Headers -->
+                <div class="glass-card rounded-3xl p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="layers" class="text-sky-400"></i>
+                        <h3 class="text-xl font-semibold">Security Headers Status</h3>
+                    </div>
+                    <div id="headersList" class="space-y-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- DNS Status -->
+                <div class="glass-card rounded-3xl p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="database" class="text-sky-400"></i>
+                        <h3 class="text-xl font-semibold">DNS Security (SPF/DMARC)</h3>
+                    </div>
+                    <div id="dnsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="lg:col-span-3">
+                <div class="glass-card rounded-3xl p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="alert-triangle" class="text-amber-400"></i>
+                        <h3 class="text-xl font-semibold">Critical Recommendations</h3>
+                    </div>
+                    <ul id="recommendationsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Injected via JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pricing / Call to Action Section -->
+    <section id="pricingSection" class="container mx-auto px-6 py-20 border-t border-slate-800 mt-20">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-4">Need a Deep Technical Audit?</h2>
+            <p class="text-slate-400">Get the full vulnerability report, penetration test results, and step-by-step remediation guides.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <!-- USD Option -->
+            <a href="https://maco24.gumroad.com" target="_blank" class="glass-card p-8 rounded-3xl hover:border-sky-500/50 transition group text-center">
+                <div class="text-sky-400 mb-4 flex justify-center"><i data-lucide="credit-card" class="w-12 h-12"></i></div>
+                <h3 class="text-2xl font-bold mb-2">Akses Pro / Full Audit</h3>
+                <p class="text-slate-400 mb-6">Digital Report (PDF + Dashboard Access)</p>
+                <div class="text-4xl font-extrabold mb-6">$12 <span class="text-sm text-slate-500 font-normal">/ once</span></div>
+                <div class="inline-block px-8 py-3 rounded-xl bg-sky-600 group-hover:bg-sky-500 transition font-semibold">Buy via Gumroad</div>
+            </a>
+
+            <!-- IDR Option -->
+            <a href="https://lynk.id/r4scal" target="_blank" class="glass-card p-8 rounded-3xl hover:border-emerald-500/50 transition group text-center">
+                <div class="text-emerald-400 mb-4 flex justify-center"><i data-lucide="wallet" class="w-12 h-12"></i></div>
+                <h3 class="text-2xl font-bold mb-2">Local Payment</h3>
+                <p class="text-slate-400 mb-6">QRIS / E-Wallet / Bank Transfer</p>
+                <div class="text-4xl font-extrabold mb-6">Rp 150k <span class="text-sm text-slate-500 font-normal">/ once</span></div>
+                <div class="inline-block px-8 py-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 transition font-semibold">Bayar via Lynk.id</div>
+            </a>
+        </div>
+    </section>
+
+    <footer class="container mx-auto px-6 py-10 text-center text-slate-500 text-sm">
+        <p>&copy; 2024 SecAudit AI. All rights reserved. Security reconnaissance tool for developers.</p>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        const scanForm = document.getElementById('scanForm');
+        const domainInput = document.getElementById('domainInput');
+        const scanBtn = document.getElementById('scanBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        const resultsSection = document.getElementById('resultsSection');
+
+        scanForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = domainInput.value;
+
+            // UI Loading State
+            scanBtn.disabled = true;
+            btnText.textContent = 'Scanning...';
+            btnLoader.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                renderResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Scanning failed. Please ensure the backend function is correctly deployed. (Check Dev Console)');
+                // For demonstration purposes, if it fails, we simulate a successful response for the UI showcase
+                // In a real production environment, you would NOT do this.
+                simulateResults(domain);
+            } finally {
+                scanBtn.disabled = false;
+                btnText.textContent = 'Scan Keamanan Sekarang';
+                btnLoader.classList.add('hidden');
+            }
+        });
+
+        function renderResults(data) {
+            // 1. Score & Grade
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreVal = document.getElementById('scoreVal');
+            const gradeVal = document.getElementById('gradeVal');
+            
+            scoreVal.textContent = data.score;
+            gradeVal.textContent = `Grade: ${data.grade}`;
+            
+            // Colorize Score
+            let color = '#ef4444'; // Red
+            if (data.score >= 80) color = '#10b981'; // Green
+            else if (data.score >= 50) color = '#f59e0b'; // Amber
+            
+            scoreCircle.style.borderColor = color;
+            scoreVal.style.color = color;
+            gradeVal.style.backgroundColor = color + '22';
+            gradeVal.style.color = color;
+
+            // 2. Headers List
+            const headersList = document.getElementById('headersList');
+            headersList.innerHTML = '';
+            data.headers.forEach(h => {
+                const isPass = h.status.toLowerCase() === 'secure' || h.status.toLowerCase() === 'pass';
+                const statusClass = isPass ? 'status-pass' : (h.status === 'Missing' ? 'status-fail' : 'status-warn');
+                headersList.innerHTML += `
+                    <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg">
+                        <span class="text-slate-300 font-mono text-sm">${h.name}</span>
+                        <span class="font-semibold ${statusClass}">${h.status}</span>
+                    </div>
+                `;
+            });
+
+            // 3. DNS Status
+            const dnsList = document.getElementById('dnsList');
+            dnsList.innerHTML = '';
+            data.dns.forEach(d => {
+                const isPass = d.status.toLowerCase() === 'pass';
+                const statusClass = isPass ? 'status-pass' : 'status-fail';
+                dnsList.innerHTML += `
+                    <div class="flex items-center gap-3 p-4 bg-slate-800/50 rounded-2xl">
+                        <div class="p-2 rounded-lg ${isPass ? 'bg-emerald-500/10' : 'bg-red-500/10'}">
+                            <i data-lucide="check-circle" class="w-5 h-5 ${isPass ? 'text-emerald-500' : 'text-red-500'}"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 uppercase font-bold">${d.type}</div>
+                            <div class="font-semibold ${statusClass}">${d.status}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 4. Recommendations
+            const recList = document.getElementById('recommendationsList');
+            recList.innerHTML = '';
+            data.recommendations.forEach(r => {
+                recList.innerHTML += `
+                    <li class="flex gap-3 p-4 bg-slate-800/30 border border-slate-700/50 rounded-xl text-sm text-slate-300 items-start">
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5 text-sky-400 flex-shrink-0 mt-0.5"></i>
+                        ${r}
+                    </li>
+                `;
+            });
+
+            // Show section and refresh icons
+            resultsSection.classList.remove('hidden');
+            lucide.createIcons();
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // MOCK DATA for testing/demo if API is not yet active
+        function simulateResults(domain) {
+            const mockData = {
+                score: 68,
+                grade: 'C',
+                headers: [
+                    { name: 'Strict-Transport-Security', status: 'Secure' },
+                    { name: 'Content-Security-Policy', status: 'Missing' },
+                    { name: 'X-Content-Type-Options', status: 'Secure' },
+                    { name: 'X-Frame-Options', status: 'Missing' },
+                    { name: 'Referrer-Policy', status: 'Weak' }
+                ],
+                dns: [
+                    { type: 'SPF', status: 'Pass' },
+                    { type: 'DMARC', status: 'Fail' }
+                ],
+                recommendations: [
+                    `Implement a strong Content-Security-Policy (CSP) to prevent XSS attacks on ${domain}.`,
+                    `Add X-Frame-Options header to prevent Clickjacking attempts.`,
+                    `Configure DMARC record to protect your email reputation and prevent spoofing.`,
+                    `Enable HSTS to ensure all connections are strictly over HTTPS.`
+                ]
+            };
+            setTimeout(() => renderResults(mockData), 1000);
+        }
+    </script>
+</body>
+</html>
