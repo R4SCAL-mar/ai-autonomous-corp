@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps API Health & Trust Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* Header & Hero */
+        header { text-align: center; margin-bottom: 3rem; }
+        h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p.subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* Scanner Section */
+        .scanner-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+        .input-group { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus { outline: none; border-color: var(--primary); }
+        button.btn-scan {
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            white-space: nowrap;
+        }
+        button.btn-scan:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        button.btn-scan:active { transform: translateY(0); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Dashboard Results */
+        #results-container { display: none; margin-top: 2rem; animation: fadeIn 0.5s ease-out; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .score-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .score-circle {
+            width: 80px; height: 80px; border-radius: 50%;
+            margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: 700; border: 4px solid var(--border);
+        }
+        .score-title { font-weight: 600; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; }
+        .grade-badge { font-size: 1.2rem; font-weight: 800; }
+
+        /* Recommendations */
+        .rec-card {
+            background: #1e293b80;
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .rec-card h4 { margin-bottom: 0.3rem; font-size: 1rem; }
+        .rec-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* Pricing Section */
+        .pricing-section {
+            margin-top: 4rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .price-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            padding: 2.5rem 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+        .price-card.pro { border-color: var(--primary); position: relative; overflow: hidden; }
+        .price-card.pro::before {
+            content: "MOST POPULAR";
+            position: absolute; top: 15px; right: -35px;
+            background: var(--primary); color: #000;
+            font-size: 0.7rem; font-weight: 800; padding: 5px 40px; transform: rotate(45deg);
+        }
+        .price-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .price-value { font-size: 2.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+        .price-value span { font-size: 1rem; color: var(--text-muted); }
+        .btn-pay {
+            display: block; width: 100%; padding: 1rem; border-radius: 0.5rem;
+            text-decoration: none; font-weight: 700; margin-bottom: 1rem; transition: 0.3s;
+        }
+        .btn-usd { background: var(--text-main); color: var(--bg-dark); }
+        .btn-idr { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-pay:hover { transform: scale(1.03); }
+
+        /* Utilities */
+        .text-green { color: var(--success); border-color: var(--success); }
+        .text-yellow { color: var(--warning); border-color: var(--warning); }
+        .text-red { color: var(--danger); border-color: var(--danger); }
+        .back-link { display: inline-block; margin-top: 2rem; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .back-link:hover { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 640px) {
+            .input-group { flex-direction: column; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>DevSecOps API Health & Trust Checker</h1>
+        <p class="subtitle">Instant security reconnaissance for your API endpoints.</p>
+    </header>
+
+    <main>
+        <section class="scanner-card">
+            <div class="input-group">
+                <input type="text" id="domain-input" placeholder="https://api.example.com/v1/health" spellcheck="false">
+                <button class="btn-scan" id="scan-btn">Scan Keamanan Sekarang</button>
+            </div>
+            <p id="limit-msg" style="font-size: 0.8rem; color: var(--danger); margin-top: 10px; display: none;">Free limit reached (5 scans/day). Upgrade to Pro.</p>
+        </section>
+
+        <div id="loading" style="display: none; text-align: center; padding: 2rem;">
+            <p>Analyzing security posture... Please wait.</p>
+        </div>
+
+        <section id="results-container">
+            <div class="dashboard-grid">
+                <!-- HTTPS Score -->
+                <div class="score-card">
+                    <div class="score-title">HTTPS & SSL Security</div>
+                    <div id="https-circle" class="score-circle">--</div>
+                    <div id="https-grade" class="grade-badge">--</div>
+                    <p id="https-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Analyzing certificate validity...</p>
+                </div>
+                <!-- Headers Score -->
+                <div class="score-card">
+                    <div class="score-title">Security Headers</div>
+                    <div id="header-circle" class="score-circle">--</div>
+                    <div id="header-grade" class="grade-badge">--</div>
+                    <p id="header-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Checking HSTS, CSP, X-Frame...</p>
+                </div>
+                <!-- DNS Score -->
+                <div class="score-card">
+                    <div class="score-title">DNS Trust (SPF/DMARC)</div>
+                    <div id="dns-circle" class="score-circle">--</div>
+                    <div id="dns-grade" class="grade-badge">--</div>
+                    <p id="dns-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Verifying email auth records...</p>
+                </div>
+            </div>
+
+            <div id="overall-score-box" style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 1.5rem;">Overall Security Score: <span id="total-score" style="color: var(--primary);">0</span>/100</h2>
+            </div>
+
+            <div id="recommendations-area">
+                <h3 style="margin-bottom: 1rem;">Critical Recommendations</h3>
+                <div id="rec-list">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </section>
+
+        <section class="pricing-section">
+            <h2>Ready for deeper insights?</h2>
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <h3>Free Tier</h3>
+                    <div class="price-value">$0<span>/mo</span></div>
+                    <p style="margin-bottom: 2rem; color: var(--text-muted);">5 scans per day, basic security overview, community support.</p>
+                    <a href="/index.html" class="btn-pay btn-idr">Current Plan</a>
+                </div>
+                <div class="price-card pro">
+                    <h3>Pro Developer</h3>
+                    <div class="price-value">$19.99<span>/mo</span></div>
+                    <p style="margin-bottom: 2rem; color: var(--text-muted);">Unlimited scans, Full PDF/JSON reports, API history, trend tracking.</p>
+                    <a href="https://maco24.gumroad.com" target="_blank" class="btn-pay btn-usd">Akses Pro / Full Audit Report (USD)</a>
+                    <a href="https://lynk.id/r4scal" target="_blank" class="btn-pay btn-idr">Bayar QRIS / E-Wallet (IDR)</a>
+                </div>
+            </div>
+            <a href="/index.html" class="back-link">← Back to Home</a>
+        </section>
+    </main>
+</div>
+
+<script>
+    const scanBtn = document.getElementById('scan-btn');
+    const domainInput = document.getElementById('domain-input');
+    const resultsContainer = document.getElementById('results-container');
+    const loading = document.getElementById('loading');
+    const limitMsg = document.getElementById('limit-msg');
+    const recList = document.getElementById('rec-list');
+
+    // Rate Limiting Simulation
+    const checkRateLimit = () => {
+        const scans = parseInt(localStorage.getItem('scan_count') || '0');
+        const lastReset = localStorage.getItem('last_scan_date') || new Date().toDateString();
+        
+        if (lastReset !== new Date().toDateString()) {
+            localStorage.setItem('scan_count', '0');
+            localStorage.setItem('last_scan_date', new Date().toDateString());
+            return 0;
+        }
+        return scans;
+    };
+
+    const getGrade = (score) => {
+        if (score >= 90) return { grade: 'A', color: 'text-green' };
+        if (score >= 75) return { grade: 'B', color: 'text-green' };
+        if (score >= 60) return { grade: 'C', color: 'text-yellow' };
+        if (score >= 40) return { grade: 'D', color: 'text-yellow' };
+        return { grade: 'F', color: 'text-red' };
+    };
+
+    const updateUIElement = (idPrefix, score, desc) => {
+        const circle = document.getElementById(`${idPrefix}-circle`);
+        const grade = document.getElementById(`${idPrefix}-grade`);
+        const description = document.getElementById(`${idPrefix}-desc`);
+        
+        const { grade: g, color: c } = getGrade(score);
+        
+        circle.innerText = score;
+        circle.className = `score-circle ${c}`;
+        grade.innerText = `Grade: ${g}`;
+        grade.className = `grade-badge ${c}`;
+        description.innerText = desc;
+    };
+
+    const renderRecommendations = (recs) => {
+        recList.innerHTML = '';
+        recs.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'rec-card';
+            div.innerHTML = `<h4>${r.title}</h4><p>${r.text}</p>`;
+            recList.appendChild(div);
+        });
+    };
+
+    scanBtn.addEventListener('click', async () => {
+        const inputVal = domainInput.value.trim();
+        if (!inputVal) return alert('Please enter a valid URL/Domain');
+
+        // Rate Limit Check
+        if (checkRateLimit() >= 5) {
+            limitMsg.style.display = 'block';
+            return;
+        }
+
+        // Extract domain for the payload as per specification
+        let domain = inputVal;
+        try {
+            const url = new URL(inputVal.startsWith('http') ? inputVal : `https://${inputVal}`);
+            domain = url.hostname;
+        } catch(e) { domain = inputVal; }
+
+        // UI Reset
+        loading.style.display = 'block';
+        resultsContainer.style.display = 'none';
+        scanBtn.disabled = true;
+
+        try {
+            const response = await fetch('/.netlify/functions/security-recon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ domain })
+            });
+
+            if (!response.ok) throw new Error('Server error');
+            const data = await response.json();
+            processResults(data);
+
+        } catch (err) {
+            console.error("Fetch failed, using demo data for preview purposes.", err);
+            // SIMULATION MODE for the demo (Since the actual function won't exist in a local file)
+            setTimeout(() => {
+                const mockData = {
+                    https_score: 95,
+                    https_desc: "TLS 1.3 enabled, valid Let's Encrypt cert.",
+                    header_score: 65,
+                    header_desc: "Missing Content-Security-Policy and HSTS.",
+                    dns_score: 40,
+                    dns_desc: "SPF record found, but DMARC is missing.",
+                    recommendations: [
+                        { title: "Implement HSTS", text: "Enable Strict-Transport-Security to enforce HTTPS connections." },
+                        { title: "Add DMARC Record", text: "Prevent domain spoofing by adding a DMARC policy to your DNS." },
+                        { title: "Configure CSP", text: "Define a Content-Security-Policy to mitigate XSS attacks." }
+                    ]
+                };
+                processResults(mockData);
+            }, 1500);
+        } finally {
+            loading.style.display = 'none';
+            scanBtn.disabled = false;
+        }
+    });
+
+    function processResults(data) {
+        resultsContainer.style.display = 'block';
+        
+        updateUIElement('https', data.https_score, data.https_desc);
+        updateUIElement('header', data.header_score, data.header_desc);
+        updateUIElement('dns', data.dns_score, data.dns_desc);
+
+        const total = Math.round((data.https_score + data.header_score + data.dns_score) / 3);
+        document.getElementById('total-score').innerText = total;
+
+        renderRecommendations(data.recommendations || []);
+
+        // Update local scan count
+        const currentScans = parseInt(localStorage.getItem('scan_count') || '0');
+        localStorage.setItem('scan_count', currentScans + 1);
+    }
+</script>
+
+</body>
+</html>

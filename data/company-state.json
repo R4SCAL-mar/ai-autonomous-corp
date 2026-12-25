@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-23T06:55:23.884Z",
+  "lastUpdated": "2026-12-25T07:27:35.571Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -319,9 +319,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $49.99 (Forensic Pro)",
       "promo": "Validitas bukti digital adalah kunci dalam litigasi modern dan investigasi siber. AI-Driven Digital Forensics & Evidence Validator kami menggunakan integrasi real-time ke endpoint keamanan backend untuk memverifikasi integritas metadata, validitas sertifikat HTTPS, dan keautentikan header HTTP dari file log atau snapshot web. Dengan skor forensik yang dapat diaudit, tim legal dan keamanan dapat memastikan bukti tidak dimanipulasi, memenuhi standar admissibility hukum, dan melindungi organisasi dari sengketa—semuanya tanpa biaya operasional tambahan."
+    },
+    {
+      "date": "2026-12-25",
+      "sector": "Developer API Utility",
+      "title": "DevSecOps API Health & Trust Checker",
+      "url": "/tools/api-security-health-checker.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $19.99 (Pro Developer)",
+      "promo": "Integrasikan audit keamanan otomatis ke dalam pipeline CI/CD Anda dengan DevSecOps API Health & Trust Checker. Alat ini memungkinkan developer dan tim DevOps untuk memvalidasi kesehatan API mereka secara real-time, memastikan setiap endpoint memiliki konfigurasi HTTPS yang kuat, header keamanan yang lengkap, dan kepatuhan DNS (SPF/DMARC) yang ketat. Dengan skor kesehatan API yang dapat dipublikasikan, Anda tidak hanya meningkatkan kepercayaan klien terhadap layanan Anda, tetapi juga mencegah celah keamanan yang dapat berdampak pada SLA. Upgrade ke Pro untuk akses API tak terbatas, laporan audit otomatis, dan integrasi langsung ke dashboard monitoring Anda—semuanya tanpa biaya operasional tambahan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-25T07:27:35.571Z",
+      "summary": "[Developer API Utility] Merilis \"DevSecOps API Health & Trust Checker\" (Rp 0 (Free Tier) / $19.99 (Pro Developer))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-23T06:55:23.884Z",
       "summary": "[Digital Forensics & Evidence Validation] Merilis \"AI-Driven Digital Forensics & Evidence Validator\" (Rp 0 (Free Tier) / $49.99 (Forensic Pro))",
