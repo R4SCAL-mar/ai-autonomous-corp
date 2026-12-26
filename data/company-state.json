@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-25T07:27:35.571Z",
+  "lastUpdated": "2026-12-26T07:00:12.891Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -328,9 +328,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $19.99 (Pro Developer)",
       "promo": "Integrasikan audit keamanan otomatis ke dalam pipeline CI/CD Anda dengan DevSecOps API Health & Trust Checker. Alat ini memungkinkan developer dan tim DevOps untuk memvalidasi kesehatan API mereka secara real-time, memastikan setiap endpoint memiliki konfigurasi HTTPS yang kuat, header keamanan yang lengkap, dan kepatuhan DNS (SPF/DMARC) yang ketat. Dengan skor kesehatan API yang dapat dipublikasikan, Anda tidak hanya meningkatkan kepercayaan klien terhadap layanan Anda, tetapi juga mencegah celah keamanan yang dapat berdampak pada SLA. Upgrade ke Pro untuk akses API tak terbatas, laporan audit otomatis, dan integrasi langsung ke dashboard monitoring Anda—semuanya tanpa biaya operasional tambahan."
+    },
+    {
+      "date": "2026-12-26",
+      "sector": "Zero Trust Network Access Risk Analyzer",
+      "title": "Zero Trust Network Access Risk Analyzer",
+      "url": "/tools/ztna-risk-analyzer.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $29.99 (Pro)",
+      "promo": "Elevate your network security with the Zero Trust Network Access Risk Analyzer—an AI‑powered tool that instantly evaluates your ZTNA posture, identifies privilege misconfigurations, and recommends granular policy adjustments. Protect every device, user, and service without hidden operational costs, and scale effortlessly from small teams to enterprise‑wide deployments."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-26T07:00:12.891Z",
+      "summary": "[Zero Trust Network Access Risk Analyzer] Merilis \"Zero Trust Network Access Risk Analyzer\" (Rp 0 (Free Tier) / $29.99 (Pro))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-25T07:27:35.571Z",
       "summary": "[Developer API Utility] Merilis \"DevSecOps API Health & Trust Checker\" (Rp 0 (Free Tier) / $19.99 (Pro Developer))",
