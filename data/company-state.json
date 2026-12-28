@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-26T07:00:12.891Z",
+  "lastUpdated": "2026-12-28T07:47:05.214Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -12,7 +12,7 @@
       "quantTrading": 0,
       "trafficArbitrage": 0
     },
-    "isMonthEndLocked": false
+    "isMonthEndLocked": true
   },
   "activeVentures": [
     {
@@ -337,9 +337,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $29.99 (Pro)",
       "promo": "Elevate your network security with the Zero Trust Network Access Risk Analyzer—an AI‑powered tool that instantly evaluates your ZTNA posture, identifies privilege misconfigurations, and recommends granular policy adjustments. Protect every device, user, and service without hidden operational costs, and scale effortlessly from small teams to enterprise‑wide deployments."
+    },
+    {
+      "date": "2026-12-28",
+      "sector": "SEO & Performance Optimization",
+      "title": "SEO Performance & Trust Scorer",
+      "url": "/tools/seo-performance-trust-scorer.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $24.99 (Pro SEO)",
+      "promo": "Maksimalkan visibilitas mesin pencari dan kepercayaan pengguna dengan SEO Performance & Trust Scorer. Alat ini menggabungkan analisis performa halaman dengan audit keamanan infrastruktur domain secara real-time melalui endpoint backend kami. Dengan memvalidasi kekuatan HTTPS, kelengkapan header keamanan, dan kepatuhan DNS (SPF/DMARC), kami memastikan bahwa skor SEO Anda tidak hanya didorong oleh kecepatan, tetapi juga oleh reputasi keamanan yang tinggi. Cegah penalti algoritma akibat celah keamanan dan tingkatkan konversi dengan skor kepercayaan yang dapat dipublikasikan, tanpa biaya operasional tambahan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-28T07:47:05.214Z",
+      "summary": "[SEO & Performance Optimization] Merilis \"SEO Performance & Trust Scorer\" (Rp 0 (Free Tier) / $24.99 (Pro SEO))",
+      "treasuryStatus": "Mode Pengamanan Akhir Bulan (Tgl 28-31): Dana dikunci di Safe Yield menjelang Tgl 1."
+    },
     {
       "timestamp": "2026-12-26T07:00:12.891Z",
       "summary": "[Zero Trust Network Access Risk Analyzer] Merilis \"Zero Trust Network Access Risk Analyzer\" (Rp 0 (Free Tier) / $29.99 (Pro))",
