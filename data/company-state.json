@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-28T07:47:05.214Z",
+  "lastUpdated": "2026-12-29T07:55:15.648Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -346,9 +346,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $24.99 (Pro SEO)",
       "promo": "Maksimalkan visibilitas mesin pencari dan kepercayaan pengguna dengan SEO Performance & Trust Scorer. Alat ini menggabungkan analisis performa halaman dengan audit keamanan infrastruktur domain secara real-time melalui endpoint backend kami. Dengan memvalidasi kekuatan HTTPS, kelengkapan header keamanan, dan kepatuhan DNS (SPF/DMARC), kami memastikan bahwa skor SEO Anda tidak hanya didorong oleh kecepatan, tetapi juga oleh reputasi keamanan yang tinggi. Cegah penalti algoritma akibat celah keamanan dan tingkatkan konversi dengan skor kepercayaan yang dapat dipublikasikan, tanpa biaya operasional tambahan."
+    },
+    {
+      "date": "2026-12-29",
+      "sector": "Incident Response Automation",
+      "title": "AI-Driven Incident Response Automation Suite",
+      "url": "/tools/incident-response-automation.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "$49 atau Rp 750.000",
+      "promo": "Percepat penanganan insiden siber dengan platform otomatisasi respons berbasis AI kami—memantau ancaman secara real‑time, mengkorelasikan data log, dan mengeksekusi playbook remediasi dalam hitungan detik, sehingga tim keamanan Anda dapat fokus pada strategi, bukan tugas manual yang memakan waktu."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-29T07:55:15.648Z",
+      "summary": "[Incident Response Automation] Merilis \"AI-Driven Incident Response Automation Suite\" ($49 atau Rp 750.000)",
+      "treasuryStatus": "Mode Pengamanan Akhir Bulan (Tgl 28-31): Dana dikunci di Safe Yield menjelang Tgl 1."
+    },
     {
       "timestamp": "2026-12-28T07:47:05.214Z",
       "summary": "[SEO & Performance Optimization] Merilis \"SEO Performance & Trust Scorer\" (Rp 0 (Free Tier) / $24.99 (Pro SEO))",
