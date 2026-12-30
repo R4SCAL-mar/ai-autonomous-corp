@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI‑Driven Server Security Audit</title>
+    <style>
+        :root {
+            --bg:#f0f0f0;
+            --text:#111;
+            --card:#fff;
+            --primary:#0066ff;
+            --danger:#ff4d4d;
+            --success:#28a745;
+            --border:#ddd;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg:#121212;
+                --text:#e0e0e0;
+                --card:#1e1e1e;
+                --primary:#3399ff;
+                --danger:#ff6666;
+                --success:#5cb85c;
+                --border:#333;
+            }
+        }
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{
+            font-family:system-ui,Arial,sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            line-height:1.6;
+            padding:1rem;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+        h1{margin-bottom:1rem;text-align:center;}
+        .container{
+            max-width:800px;
+            width:100%;
+            background:var(--card);
+            border-radius:8px;
+            padding:2rem;
+            box-shadow:0 2px 8px rgba(0,0,0,0.1);
+            border:1px solid var(--border);
+        }
+        form{
+            display:flex;
+            flex-wrap:wrap;
+            gap:0.5rem;
+            margin-bottom:1.5rem;
+        }
+        input[type="text"]{
+            flex:1;
+            padding:0.6rem 1rem;
+            border:1px solid var(--border);
+            border-radius:4px;
+            background:transparent;
+            color:var(--text);
+        }
+        button{
+            padding:0.6rem 1.2rem;
+            border:none;
+            border-radius:4px;
+            cursor:pointer;
+            background:var(--primary);
+            color:#fff;
+            transition:background .2s;
+        }
+        button:hover{background:#0055cc;}
+        .result{
+            margin-top:1rem;
+        }
+        .score{
+            font-size:2rem;
+            font-weight:bold;
+        }
+        .grade{
+            font-size:1.5rem;
+            margin-left:0.5rem;
+        }
+        .status-list, .recommendations{
+            margin-top:1rem;
+        }
+        .status-item{
+            display:flex;
+            justify-content:space-between;
+            padding:0.4rem 0;
+            border-bottom:1px solid var(--border);
+        }
+        .status-pass{color:var(--success);}
+        .status-fail{color:var(--danger);}
+        .payments{
+            display:flex;
+            flex-wrap:wrap;
+            gap:1rem;
+            margin-top:2rem;
+            justify-content:center;
+        }
+        .payments a{
+            text-decoration:none;
+            padding:0.8rem 1.5rem;
+            background:var(--primary);
+            color:#fff;
+            border-radius:4px;
+            transition:background .2s;
+        }
+        .payments a:hover{background:#0055cc;}
+        .back-link{
+            display:block;
+            margin-top:2rem;
+            text-align:center;
+            color:var(--primary);
+            text-decoration:none;
+        }
+        @media (max-width:600px){
+            .container{padding:1rem;}
+            button{width:100%;}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI‑Driven Server Security Audit</h1>
+        <form id="auditForm">
+            <input type="text" id="domainInput" placeholder="Masukkan domain (contoh: example.com)" required>
+            <button type="submit">Scan Keamanan Sekarang</button>
+        </form>
+
+        <div id="loading" style="display:none;">Memproses… Mohon tunggu.</div>
+
+        <div id="result" class="result" style="display:none;">
+            <div class="score">Skor: <span id="scoreValue"></span>/100</div>
+            <div class="grade">Grade: <span id="gradeValue"></span></div>
+
+            <div class="status-list">
+                <h3>Status Header Keamanan</h3>
+                <div id="headerStatus"></div>
+            </div>
+
+            <div class="dns-status">
+                <h3>Status DNS</h3>
+                <div class="status-item"><span>SPF</span> <span id="spfStatus"></span></div>
+                <div class="status-item"><span>DMARC</span> <span id="dmarcStatus"></span></div>
+            </div>
+
+            <div class="recommendations">
+                <h3>Rekomendasi Perbaikan</h3>
+                <ul id="recommendList"></ul>
+            </div>
+        </div>
+
+        <div class="payments">
+            <a href="https://maco24.gumroad.com" target="_blank">Akses Pro / Full Audit Report (USD)</a>
+            <a href="https://lynk.id/r4scal" target="_blank">Bayar QRIS / E‑Wallet (IDR)</a>
+        </div>
+
+        <a href="/index.html" class="back-link">← Kembali ke Beranda</a>
+    </div>
+
+    <script>
+        const form = document.getElementById('auditForm');
+        const loading = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+        const scoreEl = document.getElementById('scoreValue');
+        const gradeEl = document.getElementById('gradeValue');
+        const headerStatusEl = document.getElementById('headerStatus');
+        const spfEl = document.getElementById('spfStatus');
+        const dmarcEl = document.getElementById('dmarcStatus');
+        const recommendEl = document.getElementById('recommendList');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = document.getElementById('domainInput').value.trim();
+            if (!domain) return;
+            loading.style.display = 'block';
+            resultDiv.style.display = 'none';
+            try {
+                const response = await fetch('/.netlify/functions/security-recon', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ domain })
+                });
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+                populateResult(data);
+            } catch (err) {
+                alert('Terjadi kesalahan: ' + err.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        function populateResult(data) {
+            // Score & Grade
+            scoreEl.textContent = data.score ?? 'N/A';
+            gradeEl.textContent = data.grade ?? 'N/A';
+
+            // Headers
+            headerStatusEl.innerHTML = '';
+            if (data.headers && typeof data.headers === 'object') {
+                Object.entries(data.headers).forEach(([name, status]) => {
+                    const div = document.createElement('div');
+                    div.className = 'status-item';
+                    const spanName = document.createElement('span');
+                    spanName.textContent = name;
+                    const spanStatus = document.createElement('span');
+                    spanStatus.textContent = status ? '✓' : '✗';
+                    spanStatus.className = status ? 'status-pass' : 'status-fail';
+                    div.appendChild(spanName);
+                    div.appendChild(spanStatus);
+                    headerStatusEl.appendChild(div);
+                });
+            }
+
+            // DNS SPF/DMARC
+            spfEl.textContent = data.dns?.spf ? '✓' : '✗';
+            spfEl.className = data.dns?.spf ? 'status-pass' : 'status-fail';
+            dmarcEl.textContent = data.dns?.dmarc ? '✓' : '✗';
+            dmarcEl.className = data.dns?.dmarc ? 'status-pass' : 'status-fail';
+
+            // Recommendations
+            recommendEl.innerHTML = '';
+            if (Array.isArray(data.recommendations)) {
+                data.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    recommendEl.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'Tidak ada rekomendasi.';
+                recommendEl.appendChild(li);
+            }
+
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
