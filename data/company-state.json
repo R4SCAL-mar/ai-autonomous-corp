@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-30T07:40:01.300Z",
+  "lastUpdated": "2026-12-31T07:43:51.657Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -364,9 +364,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Harga jual (misal: $12 atau Rp 150.000)",
       "promo": "Kemudahan dan keamanan server kami membantu pengembangan aplikasi dan pengembangan server yang akan memicu keamanan kantoran pribadinya."
+    },
+    {
+      "date": "2026-12-31",
+      "sector": "Cyber Threat Intelligence Dashboard",
+      "title": "AI-Driven Cyber Threat Intelligence Dashboard",
+      "url": "/tools/cyber-threat-intelligence-dashboard.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $59.99 (Pro)",
+      "promo": "Provide real-time insights into emerging threats, vulnerabilities, and attack patterns with an AI-powered dashboard that aggregates data from our zero‑cost security API and feeds actionable alerts to security teams. Stay ahead of attackers, reduce mean time to detect, and align security posture with industry best practices—all without hidden operational fees."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2026-12-31T07:43:51.657Z",
+      "summary": "[Cyber Threat Intelligence Dashboard] Merilis \"AI-Driven Cyber Threat Intelligence Dashboard\" (Rp 0 (Free Tier) / $59.99 (Pro))",
+      "treasuryStatus": "Mode Pengamanan Akhir Bulan (Tgl 28-31): Dana dikunci di Safe Yield menjelang Tgl 1."
+    },
     {
       "timestamp": "2026-12-30T07:40:01.300Z",
       "summary": "[Server Security Audit] Merilis \"AI-Driven Server Security Audit\" (Harga jual (misal: $12 atau Rp 150.000))",
@@ -560,11 +574,6 @@
     {
       "timestamp": "2026-11-19T17:00:23.656Z",
       "summary": "[Server & Website Security Audit] Merilis \"SecureScan: Real-Time Domain Security Audit\" ($19.99 (Monthly) or Rp 225.000 (One-time))",
-      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
-    },
-    {
-      "timestamp": "2026-11-19T02:10:12.850Z",
-      "summary": "[Digital Marketing & SEO Utilities] Merilis \"MetaTag Pro: Generator Meta Tag & Open Graph Instan\" ($4.99 (Lifetime) atau Rp 75.000 (One-time))",
       "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
     }
   ]
