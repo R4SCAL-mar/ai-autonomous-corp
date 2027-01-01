@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2026-12-31T07:43:51.657Z",
+  "lastUpdated": "2027-01-01T07:53:59.167Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -12,7 +12,7 @@
       "quantTrading": 0,
       "trafficArbitrage": 0
     },
-    "isMonthEndLocked": true
+    "isMonthEndLocked": false
   },
   "activeVentures": [
     {
@@ -373,9 +373,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $59.99 (Pro)",
       "promo": "Provide real-time insights into emerging threats, vulnerabilities, and attack patterns with an AI-powered dashboard that aggregates data from our zero‑cost security API and feeds actionable alerts to security teams. Stay ahead of attackers, reduce mean time to detect, and align security posture with industry best practices—all without hidden operational fees."
+    },
+    {
+      "date": "2027-01-01",
+      "sector": "Compliance & Governance Automation",
+      "title": "AI-Powered Compliance & Governance Suite",
+      "url": "/tools/compliance-governance-automation.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $34.99 (Pro)",
+      "promo": "Simplify regulatory compliance with our AI‑driven suite that continuously scans your infrastructure, generates audit‑ready reports, and flags policy gaps in real‑time—leveraging our zero‑cost security API for HTTPS, header, and DNS validation, so you can stay audit‑ready without hidden fees."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2027-01-01T07:53:59.167Z",
+      "summary": "[Compliance & Governance Automation] Merilis \"AI-Powered Compliance & Governance Suite\" (Rp 0 (Free Tier) / $34.99 (Pro))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2026-12-31T07:43:51.657Z",
       "summary": "[Cyber Threat Intelligence Dashboard] Merilis \"AI-Driven Cyber Threat Intelligence Dashboard\" (Rp 0 (Free Tier) / $59.99 (Pro))",
@@ -569,11 +583,6 @@
     {
       "timestamp": "2026-11-20T02:01:37.078Z",
       "summary": "[Server & Website Security Audit] Merilis \"Audit Keamanan Server & Situs Web\" ($0)",
-      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
-    },
-    {
-      "timestamp": "2026-11-19T17:00:23.656Z",
-      "summary": "[Server & Website Security Audit] Merilis \"SecureScan: Real-Time Domain Security Audit\" ($19.99 (Monthly) or Rp 225.000 (One-time))",
       "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
     }
   ]
