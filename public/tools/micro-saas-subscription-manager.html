@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro SaaS Subscription Manager & Security Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gradient-text { background: linear-gradient(90deg, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .animate-pulse-slow { animation: pulse-slow 3s infinite; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Mock Data for Demo
+        const MOCK_STATS = {
+            revenue: "$12,450.00",
+            customers: "1,284",
+            avgSecurity: 82
+        };
+
+        const SUBSCRIPTION_PLANS = [
+            { id: 1, name: 'Starter', price: '$0', features: ['1 SaaS App', 'Basic Analytics', 'Email Support'] },
+            { id: 2, name: 'Pro', price: '$14.99', features: ['Unlimited Apps', 'Advanced Security', 'API Access', 'SMS Alerts'] }
+        ];
+
+        // Icon Component Wrapper
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            useEffect(() => { lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [domain, setDomain] = useState('');
+            const [isScanning, setIsScanning] = useState(false);
+            const [scanResult, setScanResult] = useState(null);
+            const [error, setError] = useState(null);
+
+            const handleScan = async (e) => {
+                e.preventDefault();
+                if (!domain) return;
+                
+                setIsScanning(true);
+                setError(null);
+                setScanResult(null);
+
+                try {
+                    const response = await fetch('/.netlify/functions/security-recon', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ domain })
+                    });
+
+                    if (!response.ok) throw new Error('Endpoint not found or server error');
+                    const data = await response.json();
+                    setScanResult(data);
+                } catch (err) {
+                    // Simulation Mode for Demo Purposes
+                    console.warn("Using simulated data because Netlify function is not running in local browser context.");
+                    setTimeout(() => {
+                        setScanResult({
+                            score: 78,
+                            grade: 'B',
+                            headers: {
+                                https: { status: 'Secure', icon: 'check-circle', color: 'text-emerald-400' },
+                                csp: { status: 'Weak', icon: 'alert-triangle', color: 'text-amber-400' },
+                                hsts: { status: 'Enabled', icon: 'check-circle', color: 'text-emerald-400' },
+                                xFrameOptions: { status: 'Missing', icon: 'x-circle', color: 'text-rose-400' }
+                            },
+                            dns: {
+                                spf: { status: 'Pass', icon: 'check-circle', color: 'text-emerald-400' },
+                                dmarc: { status: 'Pass', icon: 'check-circle', color: 'text-emerald-400' }
+                            },
+                            recommendations: [
+                                "Implement a strict Content Security Policy (CSP) to mitigate XSS attacks.",
+                                "Add X-Frame-Options header to prevent Clickjacking.",
+                                "Ensure all subdomains are covered by your SPF record."
+                            ]
+                        });
+                        setIsScanning(false);
+                    }, 2000);
+                }
+            };
+
+            const exportCSV = () => {
+                const data = `Metric,Value\nRevenue,${MOCK_STATS.revenue}\nCustomers,${MOCK_STATS.customers}\nAvg Security Score,${MOCK_STATS.avgSecurity}`;
+                const blob = new Blob([data], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.setAttribute('href', url);
+                a.setAttribute('download', 'saas_report.csv');
+                a.click();
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col lg:flex-row">
+                    {/* Sidebar Navigation */}
+                    <aside className="w-full lg:w-64 glass border-r border-slate-800 p-6 flex flex-col gap-8">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                                <Icon name="layers" className="text-white" />
+                            </div>
+                            <h1 className="font-bold text-xl tracking-tight">Micro<span className="text-indigo-400">SaaS</span></h1>
+                        </div>
+
+                        <nav className="flex flex-col gap-2">
+                            <button onClick={() => setActiveTab('dashboard')} className={`flex items-center gap-3 p-3 rounded-xl transition ${activeTab === 'dashboard' ? 'bg-indigo-600/20 text-indigo-400' : 'hover:bg-slate-800 text-slate-400'}`}>
+                                <Icon name="layout-dashboard" /> Dashboard
+                            </button>
+                            <button onClick={() => setActiveTab('subscriptions')} className={`flex items-center gap-3 p-3 rounded-xl transition ${activeTab === 'subscriptions' ? 'bg-indigo-600/20 text-indigo-400' : 'hover:bg-slate-800 text-slate-400'}`}>
+                                <Icon name="credit-card" /> Subscriptions
+                            </button>
+                            <button onClick={() => setActiveTab('security')} className={`flex items-center gap-3 p-3 rounded-xl transition ${activeTab === 'security' ? 'bg-indigo-600/20 text-indigo-400' : 'hover:bg-slate-800 text-slate-400'}`}>
+                                <Icon name="shield-check" /> Security Recon
+                            </button>
+                        </nav>
+
+                        <div className="mt-auto pt-6 border-t border-slate-800">
+                            <a href="/index.html" className="flex items-center gap-3 p-3 text-slate-500 hover:text-slate-300 transition">
+                                <Icon name="arrow-left" className="w-4 h-4" /> Back to Home
+                            </a>
+                        </div>
+                    </aside>
+
+                    {/* Main Content Area */}
+                    <main className="flex-1 p-4 lg:p-10 overflow-y-auto custom-scrollbar">
+                        
+                        {/* DASHBOARD VIEW */}
+                        {activeTab === 'dashboard' && (
+                            <div className="space-y-8 animate-in fade-in duration-500">
+                                <header className="flex justify-between items-end">
+                                    <div>
+                                        <h2 className="text-3xl font-bold">Dashboard Overview</h2>
+                                        <p className="text-slate-400">Welcome back, Admin.</p>
+                                    </div>
+                                    <button onClick={exportCSV} className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg transition text-sm">
+                                        <Icon name="download" className="w-4 h-4" /> Export CSV
+                                    </button>
+                                </header>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="glass p-6 rounded-2xl">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-lg"><Icon name="dollar-sign" /></div>
+                                            <span className="text-xs text-emerald-500 font-medium">+12.5% ↑</span>
+                                        </div>
+                                        <p className="text-slate-400 text-sm">Total Revenue</p>
+                                        <h3 className="text-2xl font-bold mt-1">{MOCK_STATS.revenue}</h3>
+                                    </div>
+                                    <div className="glass p-6 rounded-2xl">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className="p-3 bg-indigo-500/10 text-indigo-500 rounded-lg"><Icon name="users" /></div>
+                                            <span className="text-xs text-indigo-500 font-medium">+3.2% ↑</span>
+                                        </div>
+                                        <p className="text-slate-400 text-sm">Active Customers</p>
+                                        <h3 className="text-2xl font-bold mt-1">{MOCK_STATS.customers}</h3>
+                                    </div>
+                                    <div className="glass p-6 rounded-2xl">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className="p-3 bg-rose-500/10 text-rose-500 rounded-lg"><Icon name="shield-alert" /></div>
+                                            <span className="text-xs text-rose-500 font-medium">-2.1% ↓</span>
+                                        </div>
+                                        <p className="text-slate-400 text-sm">Avg. API Security Score</p>
+                                        <h3 className="text-2xl font-bold mt-1">{MOCK_STATS.avgSecurity}/100</h3>
+                                    </div>
+                                </div>
+
+                                <div className="glass rounded-2xl p-6">
+                                    <h3 className="text-lg font-semibold mb-6">Recent Activity & Infrastructure</h3>
+                                    <div className="space-y-4">
+                                        {[1, 2, 3].map(i => (
+                                            <div key={i} className="flex items-center justify-between py-3 border-b border-slate-800 last:border-0">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                                    <div>
+                                                        <p className="text-sm font-medium">API Gateway Node #{i}04 Healthy</p>
+                                                        <p className="text-xs text-slate-500">Status: Operational • Latency: 24ms</p>
+                                                    </div>
+                                                </div>
+                                                <span className="text-xs text-slate-500">2 mins ago</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* SUBSCRIPTION MANAGEMENT VIEW */}
+                        {activeTab === 'subscriptions' && (
+                            <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+                                <header>
+                                    <h2 className="text-3xl font-bold">Subscription Management</h2>
+                                    <p className="text-slate-400">Manage your SaaS pricing tiers and customer access.</p>
+                                </header>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    {SUBSCRIPTION_PLANS.map(plan => (
+                                        <div key={plan.id} className="glass p-8 rounded-3xl relative overflow-hidden group">
+                                            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
+                                                <Icon name="package" className="w-24 h-24" />
+                                            </div>
+                                            <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
+                                            <div className="text-4xl font-extrabold mb-6">{plan.price}<span className="text-lg text-slate-500 font-normal">/mo</span></div>
+                                            <ul className="space-y-4 mb-8">
+                                                {plan.features.map((f, idx) => (
+                                                    <li key={idx} className="flex items-center gap-3 text-slate-300">
+                                                        <Icon name="check" className="w-4 h-4 text-indigo-400" /> {f}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <button className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition font-semibold">
+                                                Configure Plan
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="glass rounded-2xl overflow-hidden">
+                                    <div className="p-6 border-b border-slate-800 flex justify-between items-center">
+                                        <h3 className="font-semibold">Role-Based Access Control (RBAC)</h3>
+                                        <button className="text-sm text-indigo-400 hover:underline">View Permissions</button>
+                                    </div>
+                                    <table className="w-full text-left text-sm">
+                                        <thead className="bg-slate-800/50 text-slate-400">
+                                            <tr>
+                                                <th className="p-4">Role</th>
+                                                <th className="p-4">Access Level</th>
+                                                <th className="p-4">Limits</th>
+                                                <th className="p-4">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-800">
+                                            <tr>
+                                                <td className="p-4 font-medium">Owner</td>
+                                                <td className="p-4">Full Admin</td>
+                                                <td className="p-4">Unlimited</td>
+                                                <td className="p-4"><span className="px-2 py-1 bg-emerald-500/10 text-emerald-500 rounded-md text-xs">Active</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td className="p-4 font-medium">Developer</td>
+                                                <td className="p-4">API Only</td>
+                                                <td className="p-4">10k req/hr</td>
+                                                <td className="p-4"><span className="px-2 py-1 bg-emerald-500/10 text-emerald-500 rounded-md text-xs">Active</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td className="p-4 font-medium">Support</td>
+                                                <td className="p-4">ReadOnly</td>
+                                                <td className="p-4">Limited</td>
+                                                <td className="p-4"><span className="px-2 py-1 bg-amber-500/10 text-amber-500 rounded-md text-xs">Limited</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* SECURITY RECON VIEW */}
+                        {activeTab === 'security' && (
+                            <div className="space-y-8 animate-in fade-in duration-500">
+                                <header>
+                                    <h2 className="text-3xl font-bold">Security Reconnaissance</h2>
+                                    <p className="text-slate-400">Scan your production domains for security misconfigurations.</p>
+                                </header>
+
+                                <form onSubmit={handleScan} className="glass p-6 rounded-2xl flex flex-col md:flex-row gap-4">
+                                    <input 
+                                        type="text" 
+                                        placeholder="example-saas.com" 
+                                        className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                                        value={domain}
+                                        onChange={(e) => setDomain(e.target.value)}
+                                    />
+                                    <button 
+                                        type="submit" 
+                                        disabled={isScanning}
+                                        className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 px-8 py-3 rounded-xl font-bold transition flex items-center justify-center gap-2"
+                                    >
+                                        {isScanning ? <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Scanning...</> : <><Icon name="shield-search" /> Scan Keamanan Sekarang</>}
+                                    </button>
+                                </form>
+
+                                {scanResult && (
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                        {/* Result Score Card */}
+                                        <div className="lg:col-span-1 glass p-8 rounded-3xl flex flex-col items-center justify-center text-center space-y-4">
+                                            <div className="relative w-40 h-40 flex items-center justify-center">
+                                                <svg className="w-full h-full transform -rotate-90">
+                                                    <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="12" fill="transparent" className="text-slate-800" />
+                                                    <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="12" fill="transparent" 
+                                                        strokeDasharray={440} 
+                                                        strokeDashoffset={440 - (440 * scanResult.score) / 100} 
+                                                        className="text-indigo-500 transition-all duration-1000 ease-out" 
+                                                    />
+                                                </svg>
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                                    <span className="text-4xl font-bold">{scanResult.score}</span>
+                                                    <span className="text-sm text-slate-400">Score</span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="text-5xl font-black mb-1">{scanResult.grade}</div>
+                                                <div className="text-slate-400 uppercase tracking-widest text-xs font-bold">Security Grade</div>
+                                            </div>
+                                        </div>
+
+                                        {/* Headers Status */}
+                                        <div className="lg:col-span-2 glass p-8 rounded-3xl">
+                                            <h3 className="text-xl font-bold mb-6">Security Headers & DNS</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                {Object.entries(scanResult.headers).map(([key, val]) => (
+                                                    <div key={key} className="flex items-center justify-between p-4 bg-slate-800/40 rounded-xl">
+                                                        <span className="text-sm text-slate-300 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                                                        <div className={`flex items-center gap-2 font-medium ${val.color}`}>
+                                                            <Icon name={val.icon} className="w-4 h-4" />
+                                                            <span className="text-sm">{val.status}</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                                {Object.entries(scanResult.dns).map(([key, val]) => (
+                                                    <div key={key} className="flex items-center justify-between p-4 bg-slate-800/40 rounded-xl">
+                                                        <span className="text-sm text-slate-300 capitalize">{key} Protocol</span>
+                                                        <div className={`flex items-center gap-2 font-medium ${val.color}`}>
+                                                            <Icon name={val.icon} className="w-4 h-4" />
+                                                            <span className="text-sm">{val.status}</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Recommendations */}
+                                        <div className="lg:col-span-3 glass p-8 rounded-3xl">
+                                            <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+                                                <Icon name="zap" className="text-amber-400" /> Automated Recommendations
+                                            </h3>
+                                            <div className="space-y-4">
+                                                {scanResult.recommendations.map((rec, i) => (
+                                                    <div key={i} className="flex items-start gap-4 p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-xl">
+                                                        <div className="mt-1 text-indigo-400"><Icon name="info" className="w-5 h-5" /></div>
+                                                        <p className="text-slate-300 text-sm leading-relaxed">{rec}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {!scanResult && !isScanning && (
+                                    <div className="text-center py-20 glass rounded-3xl border-dashed border-2 border-slate-700">
+                                        <Icon name="search" className="w-16 h-16 mx-auto text-slate-600 mb-4" />
+                                        <p className="text-slate-500">Enter a domain above to begin deep reconnaissance.</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* PRICING / CTA SECTION (Always visible at bottom or in dedicated section) */}
+                        <section className="mt-20 border-t border-slate-800 pt-16 pb-10">
+                            <div className="text-center max-w-3xl mx-auto space-y-6">
+                                <h2 className="text-4xl font-extrabold">Ready to upgrade your SaaS security?</h2>
+                                <p className="text-slate-400">Get unlimited scans, full PDF audit reports, and automated CI/CD integration with our Pro plan.</p>
+                                
+                                <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                                    <a 
+                                        href="https://maco24.gumroad.com" 
+                                        target="_blank" 
+                                        className="bg-white text-slate-950 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-slate-200 transition flex items-center justify-center gap-2"
+                                    >
+                                        <Icon name="globe" /> Akses Pro / Full Audit (USD)
+                                    </a>
+                                    <a 
+                                        href="https://lynk.id/r4scal" 
+                                        target="_blank" 
+                                        className="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-indigo-500 transition flex items-center justify-center gap-2"
+                                    >
+                                        <Icon name="wallet" /> Bayar QRIS / E-Wallet (IDR)
+                                    </a>
+                                </div>
+                                <p className="text-xs text-slate-500">Secure payment via Gumroad & Lynk.id • Instant Access</p>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

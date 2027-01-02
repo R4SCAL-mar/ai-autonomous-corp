@@ -1,6 +1,6 @@
 {
   "companyName": "Autonomous Digital Holdings",
-  "lastUpdated": "2027-01-01T07:53:59.167Z",
+  "lastUpdated": "2027-01-02T07:33:27.406Z",
   "finance": {
     "currency": "IDR",
     "initialCapital": 0,
@@ -382,9 +382,23 @@
       "market": "Global (USD) / Indonesia (IDR)",
       "price": "Rp 0 (Free Tier) / $34.99 (Pro)",
       "promo": "Simplify regulatory compliance with our AI‑driven suite that continuously scans your infrastructure, generates audit‑ready reports, and flags policy gaps in real‑time—leveraging our zero‑cost security API for HTTPS, header, and DNS validation, so you can stay audit‑ready without hidden fees."
+    },
+    {
+      "date": "2027-01-02",
+      "sector": "Micro SaaS",
+      "title": "Micro SaaS Subscription Manager",
+      "url": "/tools/micro-saas-subscription-manager.html",
+      "market": "Global (USD) / Indonesia (IDR)",
+      "price": "Rp 0 (Free Tier) / $14.99 (Pro)",
+      "promo": "Kelola semua langganan micro‑SaaS Anda dalam satu dashboard pintar—otomatisasi penagihan, pemantauan penggunaan, dan notifikasi pembayaran sambil memastikan setiap endpoint tetap aman dengan validasi HTTPS, header keamanan, dan kebijakan DNS secara real‑time. Tingkatkan retensi pelanggan, kurangi churn, dan tunjukkan kepatuhan keamanan tanpa biaya operasional tambahan."
     }
   ],
   "weeklyLogs": [
+    {
+      "timestamp": "2027-01-02T07:33:27.406Z",
+      "summary": "[Micro SaaS] Merilis \"Micro SaaS Subscription Manager\" (Rp 0 (Free Tier) / $14.99 (Pro))",
+      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
+    },
     {
       "timestamp": "2027-01-01T07:53:59.167Z",
       "summary": "[Compliance & Governance Automation] Merilis \"AI-Powered Compliance & Governance Suite\" (Rp 0 (Free Tier) / $34.99 (Pro))",
@@ -578,11 +592,6 @@
     {
       "timestamp": "2026-11-21T02:05:01.732Z",
       "summary": "[Eksplorasi sektor baru] Merilis \"Eksplorasi Sektor Baru: Menguji Keamanan & Kinerja Website\" ($0 / Rp 0)",
-      "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
-    },
-    {
-      "timestamp": "2026-11-20T02:01:37.078Z",
-      "summary": "[Server & Website Security Audit] Merilis \"Audit Keamanan Server & Situs Web\" ($0)",
       "treasuryStatus": "Mode Bootstrapping Rp 0: Fokus memproduksi aset & mendatangkan transaksi pertama."
     }
   ]
